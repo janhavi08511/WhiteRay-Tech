@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
@@ -19,16 +21,23 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Local credentials are sourced from .env, which takes precedence over the
-# process environment when the file is present.
-load_dotenv(BASE_DIR / '.env', override=True)
+# Platform environment variables take precedence over local dotenv files.
+load_dotenv(BASE_DIR / '.env.local', override=False)
+load_dotenv(BASE_DIR / '.env', override=False)
+IS_VERCEL = os.environ.get('VERCEL') == '1'
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() == 'true'
+django_debug = os.environ.get('DJANGO_DEBUG')
+if IS_VERCEL:
+    if django_debug and django_debug.strip().lower() not in {'false', '0', 'no', 'off'}:
+        raise ImproperlyConfigured('DJANGO_DEBUG must be False on Vercel.')
+    DEBUG = False
+else:
+    DEBUG = (django_debug or 'True').strip().lower() == 'true'
 
 # Production must supply a persistent secret. Local development may use a
 # per-process random key so no secret is committed in source control.
@@ -39,11 +48,41 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY must be configured outside development.')
 
-ALLOWED_HOSTS = [host.strip() for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if host.strip()]
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip() for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
+DEFAULT_ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'white-ray-tech-4xev.vercel.app',
+]
+configured_allowed_hosts = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
+vercel_url = os.environ.get('VERCEL_URL', '').strip()
+ALLOWED_HOSTS = list(dict.fromkeys(
+    DEFAULT_ALLOWED_HOSTS + configured_allowed_hosts + ([vercel_url] if vercel_url else [])
+))
+
+
+def _https_origins_for_host(host):
+    if host.startswith('.'):
+        domain = host[1:]
+        return [f'https://{domain}', f'https://*{host}']
+    return [f'https://{host}']
+
+
+configured_csrf_origins = [
+    origin.strip()
+    for origin in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',')
     if origin.strip()
 ]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    [
+        origin
+        for host in ALLOWED_HOSTS
+        for origin in _https_origins_for_host(host)
+    ] + configured_csrf_origins
+))
 
 
 # Application definition
@@ -105,7 +144,47 @@ WSGI_APPLICATION = 'company_website.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.environ.get('POSTGRES_DB'):
+database_url = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or ''
+).strip()
+if database_url:
+    try:
+        parsed_database_url = urlparse(database_url)
+        database_port = parsed_database_url.port
+    except ValueError as exc:
+        raise ImproperlyConfigured(
+            'DATABASE_URL must be a valid PostgreSQL connection URL.'
+        ) from exc
+    if (
+        parsed_database_url.scheme not in {'postgres', 'postgresql'}
+        or not parsed_database_url.hostname
+        or not parsed_database_url.path.strip('/')
+    ):
+        raise ImproperlyConfigured(
+            'DATABASE_URL must be a valid PostgreSQL connection URL.'
+        )
+    database_query = parse_qs(parsed_database_url.query)
+    database_options = {
+        key: database_query[key][-1]
+        for key in ('sslmode', 'connect_timeout', 'application_name')
+        if key in database_query
+    }
+    if IS_VERCEL:
+        database_options.setdefault('sslmode', 'require')
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_database_url.path.lstrip('/')),
+            'USER': unquote(parsed_database_url.username or ''),
+            'PASSWORD': unquote(parsed_database_url.password or ''),
+            'HOST': parsed_database_url.hostname,
+            'PORT': str(database_port or 5432),
+            'OPTIONS': database_options,
+        }
+    }
+elif os.environ.get('POSTGRES_DB'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -123,6 +202,14 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+
+if not DEBUG:
+    if not configured_allowed_hosts:
+        raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be configured outside development.')
+    if not database_url and not os.environ.get('POSTGRES_DB'):
+        raise ImproperlyConfigured(
+            'Configure DATABASE_URL or the POSTGRES_DB settings for production.'
+        )
 
 
 # Password validation
@@ -161,6 +248,7 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 AUTH_USER_MODEL = 'accounts.CustomUser'
@@ -176,8 +264,6 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:
-    if not os.environ.get('DJANGO_ALLOWED_HOSTS'):
-        raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be configured outside development.')
     if not CMS_ADMIN_PASSWORD or len(CMS_ADMIN_PASSWORD) < 16:
         raise ImproperlyConfigured('Set a strong CMS_ADMIN_PASSWORD of at least 16 characters.')
     SECURE_SSL_REDIRECT = True
@@ -186,6 +272,8 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+if IS_VERCEL:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
