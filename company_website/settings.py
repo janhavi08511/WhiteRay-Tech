@@ -21,10 +21,10 @@ from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Platform environment variables take precedence over local dotenv files.
-load_dotenv(BASE_DIR / '.env.local', override=False)
-load_dotenv(BASE_DIR / '.env', override=False)
 IS_VERCEL = os.environ.get('VERCEL') == '1'
+if not IS_VERCEL:
+    load_dotenv(BASE_DIR / '.env.local', override=False)
+    load_dotenv(BASE_DIR / '.env', override=False)
 
 
 def env_bool(name, default=False):
@@ -149,6 +149,7 @@ database_url = (
     or os.environ.get('POSTGRES_URL')
     or ''
 ).strip()
+postgres_db = os.environ.get('POSTGRES_DB', '').strip()
 if database_url:
     try:
         parsed_database_url = urlparse(database_url)
@@ -164,6 +165,12 @@ if database_url:
     ):
         raise ImproperlyConfigured(
             'DATABASE_URL must be a valid PostgreSQL connection URL.'
+        )
+    if not DEBUG and (
+        not parsed_database_url.username or not parsed_database_url.password
+    ):
+        raise ImproperlyConfigured(
+            'DATABASE_URL must include PostgreSQL username and password credentials.'
         )
     database_query = parse_qs(parsed_database_url.query)
     database_options = {
@@ -184,11 +191,22 @@ if database_url:
             'OPTIONS': database_options,
         }
     }
-elif os.environ.get('POSTGRES_DB'):
+elif postgres_db:
+    if not DEBUG:
+        missing_postgres_settings = [
+            name
+            for name in ('POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_HOST')
+            if not os.environ.get(name, '').strip()
+        ]
+        if missing_postgres_settings:
+            raise ImproperlyConfigured(
+                'Missing required PostgreSQL environment variables: '
+                + ', '.join(missing_postgres_settings)
+            )
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.environ['POSTGRES_DB'],
+            'NAME': postgres_db,
             'USER': os.environ.get('POSTGRES_USER', 'postgres'),
             'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),
             'HOST': os.environ.get('POSTGRES_HOST', '127.0.0.1'),
@@ -205,10 +223,13 @@ else:
 
 if not DEBUG:
     if not configured_allowed_hosts:
-        raise ImproperlyConfigured('DJANGO_ALLOWED_HOSTS must be configured outside development.')
-    if not database_url and not os.environ.get('POSTGRES_DB'):
         raise ImproperlyConfigured(
-            'Configure DATABASE_URL or the POSTGRES_DB settings for production.'
+            'DJANGO_ALLOWED_HOSTS must be configured outside development.'
+        )
+    if not database_url and not postgres_db:
+        raise ImproperlyConfigured(
+            'Configure DATABASE_URL or POSTGRES_URL, or set POSTGRES_DB, '
+            'POSTGRES_USER, POSTGRES_PASSWORD, and POSTGRES_HOST for production.'
         )
 
 
@@ -264,8 +285,16 @@ SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:
-    if not CMS_ADMIN_PASSWORD or len(CMS_ADMIN_PASSWORD) < 16:
-        raise ImproperlyConfigured('Set a strong CMS_ADMIN_PASSWORD of at least 16 characters.')
+    if not CMS_ADMIN_PASSWORD:
+        raise ImproperlyConfigured(
+            'CMS_ADMIN_PASSWORD is required in the Vercel environment.'
+            if IS_VERCEL
+            else 'CMS_ADMIN_PASSWORD is required when DEBUG=False.'
+        )
+    if len(CMS_ADMIN_PASSWORD) < 16:
+        raise ImproperlyConfigured(
+            'CMS_ADMIN_PASSWORD must be at least 16 characters.'
+        )
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

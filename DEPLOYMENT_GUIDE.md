@@ -8,17 +8,31 @@ Vercel detects the root `manage.py` and the configured WSGI application, so a
 custom `vercel.json` is not required. Django static files are collected during
 the Vercel build using `STATIC_ROOT`.
 
-Configure these variables in the Vercel project for each environment you deploy
-(Production, and Preview if previews should work). They must be available during
-the build as well as at runtime:
+Configure these required variables in Vercel for every environment you deploy
+(Production, and Preview if previews should work). They must be available while
+Vercel imports Django settings during the build:
 
-- `DJANGO_DEBUG=False`
 - `DJANGO_SECRET_KEY`: a long, unique secret
 - `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames, including
   `white-ray-tech-4xev.vercel.app`
-- `CMS_ADMIN_USERNAME`: the configured CMS superuser name
-- `CMS_ADMIN_PASSWORD`: the configured CMS password (at least 16 characters)
-- `DATABASE_URL`: a persistent PostgreSQL connection URL
+- `CMS_ADMIN_PASSWORD`: the configured CMS password, at least 16 characters
+- A PostgreSQL configuration: `DATABASE_URL` or `POSTGRES_URL`, or all of
+  `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_HOST`
+
+Missing or weak production secrets fail startup with an error naming the
+environment variable, never its value. Set `CMS_ADMIN_PASSWORD` as a Vercel
+Environment Variable (not only in a local `.env` file), select the deployment
+environment, and redeploy after changing it.
+
+Optional variables:
+
+- `DJANGO_DEBUG`: Vercel always forces `DEBUG=False`; locally this controls
+  debug mode and defaults to `True`.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated HTTPS origins. HTTPS origins
+  are generated from `DJANGO_ALLOWED_HOSTS` when this is not set.
+- `CMS_ADMIN_USERNAME`: defaults to `admin`; set it to the existing configured
+  CMS superuser name when different.
+- `POSTGRES_PORT`: defaults to `5432` when using split PostgreSQL variables.
 
 Vercel provides `VERCEL` and `VERCEL_URL` automatically. The application adds
 the current `VERCEL_URL` to `ALLOWED_HOSTS`; it also includes localhost,
@@ -30,12 +44,14 @@ each hostname to `DJANGO_ALLOWED_HOSTS`; you may also set
 `DJANGO_CSRF_TRUSTED_ORIGINS` to comma-separated HTTPS origins, for example
 `https://example.com,https://www.example.com`.
 
-`POSTGRES_URL` is also accepted as a database URL. `DATABASE_URL` or
-`POSTGRES_URL` can be replaced with the existing PostgreSQL variables:
-`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and
-`POSTGRES_PORT`. Production startup fails if no PostgreSQL configuration is
-provided, rather than silently using Vercel's temporary local filesystem for
-SQLite.
+Vercel does not load `.env` or `.env.local`; those files are loaded only for
+local development, and process environment variables take precedence. `.env`
+files, `.vercel/`, private key files, and `staticfiles/` are excluded by
+`.gitignore`.
+
+The project has no configured email, Cloudinary, or S3 storage integration, so
+no related credentials are required. The Deploy Manager optionally uses
+`GITHUB_TOKEN` and `GITHUB_REPOSITORY` to dispatch GitHub Actions workflows.
 
 Run database migrations against the configured persistent database before
 serving traffic. Vercel's function filesystem is ephemeral; uploaded media
