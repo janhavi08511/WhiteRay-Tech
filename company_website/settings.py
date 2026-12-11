@@ -57,7 +57,7 @@ if not SECRET_KEY:
 DEFAULT_ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "white-ray-tech-4xev.vercel.app",
+    "https://whiteray-tech.onrender.com",
     "white-ray-tech-bidk.vercel.app",
 ]
 
