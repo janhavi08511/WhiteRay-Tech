@@ -27,17 +27,17 @@ load_dotenv(BASE_DIR / '.env', override=False)
 IS_VERCEL = os.environ.get('VERCEL') == '1'
 
 
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in {
+        'true', '1', 'yes', 'on',
+    }
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: don't run with debug turned on in production!
-django_debug = os.environ.get('DJANGO_DEBUG')
-if IS_VERCEL:
-    if django_debug and django_debug.strip().lower() not in {'false', '0', 'no', 'off'}:
-        raise ImproperlyConfigured('DJANGO_DEBUG must be False on Vercel.')
-    DEBUG = False
-else:
-    DEBUG = (django_debug or 'True').strip().lower() == 'true'
+DEBUG = False if IS_VERCEL else env_bool('DJANGO_DEBUG', True)
 
 # Production must supply a persistent secret. Local development may use a
 # per-process random key so no secret is committed in source control.
