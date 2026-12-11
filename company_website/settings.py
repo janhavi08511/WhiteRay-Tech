@@ -2,6 +2,12 @@
 """
 Django settings for company_website project.
 Django 5.2.x
+Supports:
+- Local development
+- Render deployment
+- Vercel deployment
+- PostgreSQL
+- SQLite local fallback
 """
 
 import os
@@ -14,106 +20,152 @@ from dotenv import load_dotenv
 
 
 # =====================================================
-# BASE CONFIGURATION
+# 1. BASE CONFIGURATION
 # =====================================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-IS_VERCEL = os.environ.get("VERCEL") == "1"
+IS_VERCEL = os.getenv("VERCEL", "").lower() == "1"
 
-# Load environment files only during local development
-if not IS_VERCEL:
+IS_RENDER = bool(
+    os.getenv("RENDER_SERVICE_ID")
+    or os.getenv("RENDER_EXTERNAL_HOSTNAME")
+)
+
+IS_HOSTED = IS_RENDER or IS_VERCEL
+
+# Load .env files only during local development
+if not IS_HOSTED:
     load_dotenv(BASE_DIR / ".env.local", override=False)
     load_dotenv(BASE_DIR / ".env", override=False)
 
 
 def env_bool(name, default=False):
     return os.getenv(name, str(default)).strip().lower() in {
-        "true", "1", "yes", "on",
+        "true", "1", "yes", "on"
     }
 
 
 # =====================================================
-# SECURITY CONFIGURATION
+# 2. DEBUG AND SECRET KEY
 # =====================================================
 
-DEBUG = False if IS_VERCEL else env_bool("DJANGO_DEBUG", True)
+DEBUG = env_bool("DJANGO_DEBUG", not IS_HOSTED)
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
 
 if not SECRET_KEY:
     if DEBUG:
         SECRET_KEY = get_random_secret_key()
     else:
         raise ImproperlyConfigured(
-            "DJANGO_SECRET_KEY must be configured outside development."
+            "DJANGO_SECRET_KEY must be configured in production."
         )
 
 
 # =====================================================
-# ALLOWED HOSTS
+# 3. ALLOWED HOSTS
 # =====================================================
 
 DEFAULT_ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
-    "https://whiteray-tech.onrender.com",
+
+    # Render
+    "whiteray-tech.onrender.com",
+
+    # Vercel
     "white-ray-tech-bidk.vercel.app",
+
+    # Custom domain
+    "whiteraystech.in",
+    "www.whiteraystech.in",
 ]
 
-configured_allowed_hosts = []
+
+def normalize_host(host):
+    """
+    Convert URLs into valid Django host entries.
+    ALLOWED_HOSTS must not contain http:// or https://.
+    """
+    host = host.strip()
+
+    if not host:
+        return ""
+
+    if "://" in host:
+        host = urlparse(host).hostname or ""
+
+    return host.strip().lower().rstrip(".")
+
+
+configured_hosts = []
 
 for env_name in ("DJANGO_ALLOWED_HOSTS", "ALLOWED_HOSTS"):
-    configured_allowed_hosts.extend(
-        host.strip()
-        for host in os.environ.get(env_name, "").split(",")
-        if host.strip()
+    configured_hosts.extend(
+        normalize_host(host)
+        for host in os.getenv(env_name, "").split(",")
+        if normalize_host(host)
     )
 
-vercel_url = os.environ.get("VERCEL_URL", "").strip()
+
+vercel_url = normalize_host(os.getenv("VERCEL_URL", ""))
+
+render_hostname = normalize_host(
+    os.getenv("RENDER_EXTERNAL_HOSTNAME", "")
+)
 
 ALLOWED_HOSTS = list(dict.fromkeys(
     DEFAULT_ALLOWED_HOSTS
-    + configured_allowed_hosts
+    + configured_hosts
     + ([vercel_url] if vercel_url else [])
+    + ([render_hostname] if render_hostname else [])
 ))
 
 
 # =====================================================
-# CSRF CONFIGURATION
+# 4. CSRF CONFIGURATION
 # =====================================================
 
-def _https_origins_for_host(host):
-    if host.startswith("."):
-        domain = host[1:]
-        return [
-            f"https://{domain}",
-            f"https://*{host}",
-        ]
+DEFAULT_CSRF_ORIGINS = [
+    "https://whiteray-tech.onrender.com",
+    "https://white-ray-tech-bidk.vercel.app",
+    "https://whiteraystech.in",
+    "https://www.whiteraystech.in",
+]
 
-    return [f"https://{host}"]
+
+def normalize_origin(origin):
+    origin = origin.strip().rstrip("/")
+
+    if not origin:
+        return ""
+
+    parsed = urlparse(origin)
+
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ImproperlyConfigured(
+            f"Invalid CSRF trusted origin: {origin}"
+        )
+
+    return origin
 
 
 configured_csrf_origins = [
-    origin.strip()
-    for origin in os.environ.get(
+    normalize_origin(origin)
+    for origin in os.getenv(
         "DJANGO_CSRF_TRUSTED_ORIGINS", ""
     ).split(",")
     if origin.strip()
 ]
 
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
-    [
-        origin
-        for host in ALLOWED_HOSTS
-        for origin in _https_origins_for_host(host)
-    ]
-    + configured_csrf_origins
+    DEFAULT_CSRF_ORIGINS + configured_csrf_origins
 ))
 
 
 # =====================================================
-# APPLICATION DEFINITION
+# 5. APPLICATION DEFINITION
 # =====================================================
 
 INSTALLED_APPS = [
@@ -142,8 +194,16 @@ INSTALLED_APPS = [
 ]
 
 
+# =====================================================
+# 6. MIDDLEWARE
+# =====================================================
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
+    # Static file serving on Render/Vercel
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -176,54 +236,44 @@ WSGI_APPLICATION = "company_website.wsgi.application"
 
 
 # =====================================================
-# DATABASE CONFIGURATION
-# Supports:
-# 1. Render PostgreSQL on Vercel
-# 2. Local PostgreSQL
-# 3. Local SQLite fallback
+# 7. DATABASE CONFIGURATION
 # =====================================================
 
-database_url = (
-    os.environ.get("DATABASE_URL")
-    or os.environ.get("POSTGRES_URL")
+DATABASE_URL = (
+    os.getenv("DATABASE_URL")
+    or os.getenv("POSTGRES_URL")
     or ""
 ).strip()
 
-postgres_db = os.environ.get("POSTGRES_DB", "").strip()
+POSTGRES_DB = os.getenv("POSTGRES_DB", "").strip()
 
-
-if IS_VERCEL:
-
-    # Production must use hosted PostgreSQL
-    if not database_url:
-        raise ImproperlyConfigured(
-            "DATABASE_URL is required for Vercel production."
-        )
+if DATABASE_URL:
 
     try:
-        parsed_database_url = urlparse(database_url)
-        database_port = parsed_database_url.port
+        parsed_db = urlparse(DATABASE_URL)
+        database_port = parsed_db.port
 
     except ValueError as exc:
         raise ImproperlyConfigured(
-            "DATABASE_URL must be a valid PostgreSQL URL."
+            "Invalid DATABASE_URL configuration."
         ) from exc
 
-    if (
-        parsed_database_url.scheme not in {"postgres", "postgresql"}
-        or not parsed_database_url.hostname
-        or not parsed_database_url.path.strip("/")
-    ):
+    if parsed_db.scheme not in ("postgres", "postgresql"):
         raise ImproperlyConfigured(
-            "DATABASE_URL must contain a valid PostgreSQL connection."
+            "DATABASE_URL must use PostgreSQL."
         )
 
-    if not parsed_database_url.username or not parsed_database_url.password:
+    if not parsed_db.hostname or not parsed_db.path.strip("/"):
+        raise ImproperlyConfigured(
+            "DATABASE_URL must contain a database name and hostname."
+        )
+
+    if not parsed_db.username or not parsed_db.password:
         raise ImproperlyConfigured(
             "DATABASE_URL must include database credentials."
         )
 
-    database_query = parse_qs(parsed_database_url.query)
+    database_query = parse_qs(parsed_db.query)
 
     database_options = {
         key: database_query[key][-1]
@@ -235,66 +285,43 @@ if IS_VERCEL:
         if key in database_query
     }
 
-    # Require SSL for hosted PostgreSQL
-    database_options.setdefault("sslmode", "require")
+    if env_bool("DB_SSL_REQUIRE", not DEBUG):
+        database_options.setdefault("sslmode", "require")
 
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(parsed_database_url.path.lstrip("/")),
-            "USER": unquote(parsed_database_url.username),
-            "PASSWORD": unquote(parsed_database_url.password),
-            "HOST": parsed_database_url.hostname,
+            "NAME": unquote(parsed_db.path.lstrip("/")),
+            "USER": unquote(parsed_db.username),
+            "PASSWORD": unquote(parsed_db.password),
+            "HOST": parsed_db.hostname,
             "PORT": str(database_port or 5432),
             "OPTIONS": database_options,
-
-            # Serverless connection handling
-            "CONN_MAX_AGE": 0,
+            "CONN_MAX_AGE": 0 if IS_VERCEL else 600,
             "CONN_HEALTH_CHECKS": True,
         }
     }
 
-
-elif database_url:
-
-    # Optional hosted database during local development
-    parsed_database_url = urlparse(database_url)
+elif POSTGRES_DB:
 
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(parsed_database_url.path.lstrip("/")),
-            "USER": unquote(parsed_database_url.username or ""),
-            "PASSWORD": unquote(parsed_database_url.password or ""),
-            "HOST": parsed_database_url.hostname,
-            "PORT": str(parsed_database_url.port or 5432),
-            "OPTIONS": {
-                "sslmode": "require"
-            } if parsed_database_url.scheme in {
-                "postgres", "postgresql"
-            } and parsed_database_url.query.find("sslmode=require") >= 0 else {},
+            "NAME": POSTGRES_DB,
+            "USER": os.getenv("POSTGRES_USER", "postgres"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
+            "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
+            "PORT": os.getenv("POSTGRES_PORT", "5432"),
         }
     }
-
-
-elif postgres_db:
-
-    # Local PostgreSQL configuration
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": postgres_db,
-            "USER": os.environ.get("POSTGRES_USER", "postgres"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", ""),
-            "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
-            "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        }
-    }
-
 
 else:
 
-    # SQLite fallback for local development
+    if IS_HOSTED:
+        raise ImproperlyConfigured(
+            "DATABASE_URL is required for hosted production deployment."
+        )
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -304,24 +331,29 @@ else:
 
 
 # =====================================================
-# PRODUCTION CONFIGURATION VALIDATION
+# 8. PRODUCTION VALIDATION
 # =====================================================
 
 if not DEBUG:
 
-    if not ALLOWED_HOSTS:
+    if not SECRET_KEY:
         raise ImproperlyConfigured(
-            "At least one ALLOWED_HOSTS entry is required."
+            "Production SECRET_KEY is missing."
         )
 
-    if not IS_VERCEL and not database_url and not postgres_db:
+    if not ALLOWED_HOSTS:
         raise ImproperlyConfigured(
-            "Configure DATABASE_URL or POSTGRES_DB for production."
+            "Production ALLOWED_HOSTS is empty."
+        )
+
+    if not DATABASE_URL and not POSTGRES_DB:
+        raise ImproperlyConfigured(
+            "Production PostgreSQL configuration is missing."
         )
 
 
 # =====================================================
-# PASSWORD VALIDATION
+# 9. PASSWORD VALIDATION
 # =====================================================
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -341,12 +373,12 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # =====================================================
-# INTERNATIONALIZATION
+# 10. INTERNATIONALIZATION
 # =====================================================
 
 LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Kolkata"
 
 USE_I18N = True
 
@@ -354,16 +386,36 @@ USE_TZ = True
 
 
 # =====================================================
-# STATIC AND MEDIA FILES
+# 11. STATIC FILES
 # =====================================================
 
 STATIC_URL = "/static/"
 
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
+STATICFILES_DIRS = (
+    [BASE_DIR / "static"]
+    if (BASE_DIR / "static").is_dir()
+    else []
+)
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if not DEBUG
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        ),
+    },
+}
+
+
+# =====================================================
+# 12. MEDIA FILES
+# =====================================================
 
 MEDIA_URL = "/media/"
 
@@ -371,16 +423,16 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 
 # =====================================================
-# AUTHENTICATION AND CMS
+# 13. AUTHENTICATION AND CMS
 # =====================================================
 
 AUTH_USER_MODEL = "accounts.CustomUser"
 
-CMS_ADMIN_USERNAME = os.environ.get(
+CMS_ADMIN_USERNAME = os.getenv(
     "CMS_ADMIN_USERNAME", "admin"
 )
 
-CMS_ADMIN_PASSWORD = os.environ.get("CMS_ADMIN_PASSWORD")
+CMS_ADMIN_PASSWORD = os.getenv("CMS_ADMIN_PASSWORD")
 
 LOGIN_URL = "/admin/"
 
@@ -396,7 +448,7 @@ CSRF_COOKIE_HTTPONLY = True
 
 
 # =====================================================
-# PRODUCTION SECURITY
+# 14. PRODUCTION SECURITY
 # =====================================================
 
 if not DEBUG:
@@ -411,28 +463,37 @@ if not DEBUG:
             "CMS_ADMIN_PASSWORD must be at least 16 characters."
         )
 
+    SECURE_PROXY_SSL_HEADER = (
+        "HTTP_X_FORWARDED_PROTO",
+        "https",
+    )
+
     SECURE_SSL_REDIRECT = True
 
     SESSION_COOKIE_SECURE = True
 
     CSRF_COOKIE_SECURE = True
 
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    CSRF_COOKIE_SAMESITE = "Lax"
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
+    X_FRAME_OPTIONS = "DENY"
+
     SECURE_HSTS_SECONDS = 31536000
 
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
-    SECURE_HSTS_PRELOAD = True
-
-
-if IS_VERCEL:
-    SECURE_PROXY_SSL_HEADER = (
-        "HTTP_X_FORWARDED_PROTO",
-        "https",
-    )
+    # Enable preload only after verifying all subdomains support HTTPS.
+    SECURE_HSTS_PRELOAD = False
 
 
 # =====================================================
-# DEFAULT PRIMARY KEY
+# 15. DEFAULT PRIMARY KEY
 # =====================================================
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
