@@ -1,0 +1,6 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Delete Page{% endblock %}
+{% block content %}
+<section class="panel"><h1>Delete {{ object.title }}?</h1><p>This page and its sections will be deleted. <strong>{{ object.url_path }}</strong> will redirect to the homepage.</p>
+<form method="post">{% csrf_token %}<div class="form-actions"><a class="btn" href="{% url 'page_manager_list' %}">Cancel</a><button class="btn danger" type="submit">Delete page</button></div></form></section>
+{% endblock %}

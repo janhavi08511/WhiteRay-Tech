@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}CMS{% endblock %}</title><link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=flaticon-icons-1"><link rel="stylesheet" href="{% static 'css/theme-dashboard.css' %}"></head>
+<body>
+<aside class="sidebar"><a class="brand" href="{% url 'dashboard_home' %}">WhiteRay CMS</a>
+<nav>
+<a href="{% url 'dashboard_home' %}">Dashboard</a>
+<a href="{% url 'dashboard_list' module='services' %}">Services Manager</a>
+<a href="{% url 'dashboard_list' module='products' %}">Products Manager</a>
+<a href="{% url 'dashboard_list' module='team' %}">Team Manager</a>
+<a href="{% url 'contact_manager' %}">Contact Manager</a>
+<a href="{% url 'dashboard_list' module='inquiries' %}">Contact Inquiries</a>
+<a href="{% url 'page_manager_list' %}">Page Manager</a>
+<a href="{% url 'dashboard_list' module='home' %}">Home Manager</a>
+<a href="{% url 'dashboard_list' module='home_slides' %}">Home Slides Manager</a>
+<a href="{% url 'dashboard_list' module='relationships' %}">Clients &amp; Partners</a>
+<a href="{% url 'dashboard_list' module='about' %}">About Manager</a>
+<a href="{% url 'dashboard_list' module='media' %}">Media Library</a>
+<a href="{% url 'theme_manager' %}">Theme Settings</a>
+<a href="{% url 'dashboard_list' module='seo' %}">SEO Manager</a>
+<a href="{% url 'dashboard_list' module='settings' %}">Website Settings</a>
+<a href="{% url 'activity_log_list' %}">Activity Logs</a>
+<a href="{% url 'deployment_manager' %}">Deployment Manager</a>
+<a href="{% url 'home' %}">View Website</a>
+</nav></aside>
+<div class="dashboard-shell"><header class="topbar"><button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button><div>{{ request.user.username }}</div><a href="{% url 'admin_logout' %}">Logout</a></header>
+<main class="dashboard-main">{% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main></div>
+<script src="{% static 'js/dashboard.js' %}?v=icon-picker-1" defer></script></body></html>

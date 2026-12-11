@@ -1,0 +1,25 @@
+<article class="team-member-card">
+  <div class="team-member-card__portrait">
+    {% if member.profile_image %}
+      <img src="{{ member.profile_image.url }}" alt="{{ member.name }}" loading="lazy">
+    {% else %}
+      <span class="team-member-card__monogram" aria-hidden="true">{{ member.name|first|upper }}</span>
+    {% endif %}
+  </div>
+  <div class="team-member-card__content">
+    <h3>{{ member.name }}</h3>
+    <p class="team-member-card__role">{{ member.designation }}</p>
+    {% if member.department %}<p class="team-member-card__department">{{ member.department }}</p>{% endif %}
+    {% if member.biography %}<p class="team-member-card__bio">{{ member.biography }}</p>{% endif %}
+    {% if member.skills %}
+      <ul class="team-member-card__skills" aria-label="Skills">
+        {% for skill in member.skills|slice:':4' %}<li>{{ skill }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    <div class="team-member-card__links">
+      {% if member.linkedin_url %}<a href="{{ member.linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
+      {% if member.email %}<a href="mailto:{{ member.email }}">Email</a>{% endif %}
+      {% if member.github_url %}<a href="{{ member.github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>{% endif %}
+    </div>
+  </div>
+</article>

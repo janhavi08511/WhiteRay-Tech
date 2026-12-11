@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if source_content %}
+  {% if hero_slides %}
+    {% include 'components/home-hero-carousel.html' %}
+  {% else %}
+  <section class="hero hero-home{% if home and home.hero_background_image %} hero--fullscreen{% endif %}">
+    {% if home and home.hero_background_image %}<img class="hero-background-image" src="{{ home.hero_background_image.url }}" alt="" aria-hidden="true">{% endif %}
+    <div class="hero-layout container">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ source_hero_subtitle }}</p>
+        <h1>{% if home and home.hero_heading %}{{ home.hero_heading }}{% else %}{{ source_hero_title }}{% endif %}</h1>
+        <p>{% if home and home.hero_subtitle %}{{ home.hero_subtitle }}{% else %}{{ source_hero_description }}{% endif %}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{% if home %}{{ home.primary_cta_url }}{% else %}/services/{% endif %}" {% if not home or home.primary_cta_url == '/services/' %}data-home-section="services"{% elif home.primary_cta_url == '/products/' %}data-home-section="products"{% elif home.primary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{% if home %}{{ home.primary_cta_text }}{% else %}{{ source_hero_primary_cta|default:'Explore services' }}{% endif %} <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+          <a class="btn btn-secondary" href="{% if home %}{{ home.secondary_cta_url }}{% else %}/contact/{% endif %}" {% if not home or home.secondary_cta_url == '/contact/' %}data-home-section="contact"{% elif home.secondary_cta_url == '/services/' %}data-home-section="services"{% elif home.secondary_cta_url == '/products/' %}data-home-section="products"{% endif %}>{% if home %}{{ home.secondary_cta_text }}{% else %}{{ source_hero_secondary_cta|default:'Contact us' }}{% endif %}</a>
+        </div>
+      </div>
+      {% if not home or not home.hero_background_image %}<div class="hero-visual" aria-hidden="true">{% include 'components/network-visual.html' %}</div>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div id="home-content" class="home-content">
+  {% if not home or home.featured_about %}
+    {% if site.about_trust_section_visible %}{% include 'components/about-overview.html' with homepage=True %}{% endif %}
+  {% endif %}
+  {% if source_hero_stats and not hero_slides %}
+    <section class="section stats-section" aria-label="Company statistics">
+      <div class="stats-grid container">
+        {% for statistic in source_hero_stats %}
+          <article class="stat-card"><strong>{{ statistic.value }}</strong><span>{{ statistic.label }}</span></article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if source_hero_slides and not hero_slides %}
+    <section class="section">
+      <div class="slide-grid">
+        {% for slide in source_hero_slides %}
+          <article class="slide-card"><p class="eyebrow">0{{ forloop.counter }}</p><h3>{{ slide.title }}</h3><p class="eyebrow">{{ slide.subtitle }}</p><p>{{ slide.description }}</p></article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if source_services_available or services %}
+    {% if not home or home.featured_services %}
+      {% include 'components/home-services-section.html' %}
+    {% endif %}
+  {% endif %}
+
+  {% if source_projects_title or products %}
+    {% if not home or home.featured_products %}
+      {% include 'components/home-products-section.html' %}
+    {% endif %}
+  {% endif %}
+
+  {% if process_steps and site.services_process_visible %}
+    {% include 'components/process-section.html' %}
+  {% endif %}
+
+  {% if not home or home.featured_team %}
+    {% include 'components/home-team-section.html' %}
+  {% endif %}
+
+  {% if source_testimonials %}
+    <section class="section section--dark">
+      <div class="section-heading"><p class="eyebrow">Client perspective</p><h2>Testimonials</h2></div>
+      <div class="testimonial-grid">
+        {% for testimonial in source_testimonials %}
+          <article class="testimonial-card">
+            <blockquote>“{{ testimonial.text }}”</blockquote>
+            <p><strong>{{ testimonial.name }}</strong> · {{ testimonial.position }}, {{ testimonial.company }}</p>
+            <p class="rating" aria-label="{{ testimonial.rating }} out of 5 stars">{% for star in '12345'|make_list %}{% if forloop.counter <= testimonial.rating %}{{ site_icons.rating_star }}{% endif %}{% endfor %}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if articles %}
+    <section class="section">
+      <div class="section-heading"><p class="eyebrow">Insights</p><h2>Latest thinking</h2></div>
+      <div class="card-grid">
+        {% for article in articles %}
+          <article class="card article-card">
+            {% if article.featured_image %}<img class="article-thumb" src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">{% endif %}
+            <p class="eyebrow">{{ article.category|default:'Article' }}</p><h3>{{ article.title }}</h3><p>{{ article.excerpt }}</p>
+            <a class="card-link" href="{% url 'content_detail' article.slug %}">Read article <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="section-action"><a class="btn btn-secondary" href="{% url 'content_list' %}">All insights</a></p>
+    </section>
+  {% endif %}
+
+  {% include 'components/home-clients-partners.html' %}
+
+  {% if not site or site.home_cta_visible %}
+    {% include 'components/showcase-cta.html' with anchor_id='contact' heading_id='home-cta-title' eyebrow=site.home_cta_eyebrow|default:'Start a conversation' heading=site.home_cta_heading|default:'Let’s build something intelligent together.' description=site.home_cta_description|default:'Get in touch to discuss your next project.' button_text=site.home_cta_button_text|default:'Contact us' button_url=site.home_cta_button_url|default:'/contact/' %}
+  {% endif %}
+  </div>
+{% else %}
+  {% if hero_slides %}
+    {% include 'components/home-hero-carousel.html' %}
+  {% else %}
+  <section class="hero{% if home and home.hero_background_image %} hero--fullscreen{% endif %}">
+    {% if home and home.hero_background_image %}<img class="hero-background-image" src="{{ home.hero_background_image.url }}" alt="" aria-hidden="true">{% endif %}
+    <div class="hero-layout container">
+      <div class="hero-copy"><h1>{% if home %}{{ home.hero_heading }}{% else %}Build software that moves your business forward{% endif %}</h1><p>{% if home %}{{ home.hero_subtitle }}{% else %}Modern digital products, engineering, and support.{% endif %}</p><div class="hero-actions"><a class="btn btn-primary" href="{% if home %}{{ home.primary_cta_url }}{% else %}/services/{% endif %}" {% if not home or home.primary_cta_url == '/services/' %}data-home-section="services"{% elif home.primary_cta_url == '/products/' %}data-home-section="products"{% elif home.primary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{% if home %}{{ home.primary_cta_text }}{% else %}Explore Services{% endif %}</a><a class="btn btn-secondary" href="{% if home %}{{ home.secondary_cta_url }}{% else %}/contact/{% endif %}" {% if not home or home.secondary_cta_url == '/contact/' %}data-home-section="contact"{% elif home.secondary_cta_url == '/services/' %}data-home-section="services"{% elif home.secondary_cta_url == '/products/' %}data-home-section="products"{% endif %}>{% if home %}{{ home.secondary_cta_text }}{% else %}Contact Us{% endif %}</a></div></div>
+      {% if not home or not home.hero_background_image %}{% if home and home.hero_image %}<div class="hero-visual"><img src="{{ home.hero_image.url }}" alt="{{ home.hero_heading }}" loading="eager"></div>{% else %}<div class="hero-visual" aria-hidden="true">{% include 'components/network-visual.html' %}</div>{% endif %}{% endif %}
+    </div>
+  </section>
+  {% endif %}
+  <div id="home-content" class="home-content">
+  {% if home and home.introduction %}<section class="section home-intro">{{ home.introduction|linebreaks }}</section>{% endif %}
+  {% if not home or home.featured_about %}
+    {% if site.about_trust_section_visible %}{% include 'components/about-overview.html' with homepage=True %}{% endif %}
+  {% endif %}
+  {% if statistics and not hero_slides %}
+    <section class="section stats-section" aria-label="Company statistics">
+      <div class="stats-grid container">{% for statistic in statistics %}<article class="stat-card"><strong>{{ statistic.value }}</strong><span>{{ statistic.label }}</span></article>{% endfor %}</div>
+    </section>
+  {% endif %}
+  {% if services %}
+    {% if not home or home.featured_services %}
+      {% include 'components/home-services-section.html' %}
+    {% endif %}
+  {% endif %}
+  {% if products %}
+    {% if not home or home.featured_products %}
+      {% include 'components/home-products-section.html' %}
+    {% endif %}
+  {% endif %}
+  {% if process_steps and site.services_process_visible %}
+    {% include 'components/process-section.html' %}
+  {% endif %}
+  {% if not home or home.featured_team %}
+    {% include 'components/home-team-section.html' %}
+  {% endif %}
+  {% if articles %}
+    <section class="section">
+      <div class="section-heading"><p class="eyebrow">Insights</p><h2>Latest thinking</h2></div>
+      <div class="card-grid">{% for article in articles %}<article class="card article-card">{% if article.featured_image %}<img class="article-thumb" src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">{% endif %}<p class="eyebrow">{{ article.category|default:'Article' }}</p><h3>{{ article.title }}</h3><p>{{ article.excerpt }}</p><a class="card-link" href="{% url 'content_detail' article.slug %}">Read article <span aria-hidden="true">{{ site_icons.external_link }}</span></a></article>{% endfor %}</div>
+      <p class="section-action"><a class="btn btn-secondary" href="{% url 'content_list' %}">All insights</a></p>
+    </section>
+  {% endif %}
+  {% include 'components/home-clients-partners.html' %}
+  {% if not site or site.home_cta_visible %}
+    {% include 'components/showcase-cta.html' with anchor_id='contact' heading_id='home-cta-title' eyebrow=site.home_cta_eyebrow|default:'Start a conversation' heading=site.home_cta_heading|default:'Let’s build something intelligent together.' description=site.home_cta_description|default:'Get in touch to discuss your next project.' button_text=site.home_cta_button_text|default:'Contact us' button_url=site.home_cta_button_url|default:'/contact/' %}
+  {% endif %}
+  </div>
+{% endif %}
+<div id="home-contact" class="dynamic-page dynamic-page--contact home-contact-section">
+  {% include 'components/contact-page-section.html' with section=home_contact_section %}
+</div>
+{% endblock %}

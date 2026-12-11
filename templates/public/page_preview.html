@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="preview-banner">Draft preview — not publicly published</div>{% for section in sections %}<section class="section"><h1>{{ section.heading }}</h1><p>{{ section.subtitle }}</p><div>{{ section.description|linebreaks }}</div></section>{% endfor %}{% endblock %}

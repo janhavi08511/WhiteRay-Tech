@@ -1,0 +1,59 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Theme Settings{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / Appearance</p><h1>Theme settings</h1></div>
+  <a class="btn primary" href="{% url 'theme_create' %}{% if active_theme %}?copy_active=1{% endif %}">Create draft</a>
+</div>
+<p>Theme drafts are private to the configured administrator until published. Preview opens the actual public templates with your draft styles.</p>
+
+<section class="panel theme-panel">
+  <div class="theme-panel-heading"><div><p class="breadcrumb">Live on the website</p><h2>{% if active_theme %}{{ active_theme.name }}{% else %}No theme published{% endif %}</h2></div>
+    {% if active_theme %}<a class="btn" href="{% url 'home' %}">View website</a>{% endif %}
+  </div>
+  {% if active_theme %}
+    <p>{{ active_theme.get_appearance_display }} appearance · {{ active_theme.get_footer_layout_style_display }} footer</p>
+    <div class="theme-swatches" aria-label="Published brand colors">
+      <span style="--swatch:{{ active_theme.dark_background_color }}" title="Dark background">{{ active_theme.dark_background_color }}</span>
+      <span style="--swatch:{{ active_theme.secondary_color }}" title="Deep blue">{{ active_theme.secondary_color }}</span>
+      <span style="--swatch:{{ active_theme.primary_color }}" title="Primary">{{ active_theme.primary_color }}</span>
+      <span style="--swatch:{{ active_theme.accent_color }}" title="Sky blue">{{ active_theme.accent_color }}</span>
+      <span style="--swatch:{{ active_theme.background_color }}" title="Surface">{{ active_theme.background_color }}</span>
+    </div>
+  {% else %}
+    <p>The website currently uses the built-in accessible defaults. Create and publish a theme to manage the design from this dashboard.</p>
+  {% endif %}
+</section>
+
+<section class="theme-draft-section">
+  <div class="section-heading-row"><div><p class="breadcrumb">Not yet public</p><h2>Saved drafts</h2></div></div>
+  <div class="theme-draft-grid">
+    {% for theme in draft_themes %}
+      <article class="panel theme-draft-card">
+        <div class="theme-panel-heading"><h3>{{ theme.name }}</h3><span class="status-pill">Draft</span></div>
+        <p>{{ theme.get_appearance_display }} appearance · {{ theme.get_footer_layout_style_display }} footer</p>
+        <div class="theme-swatches" aria-label="Draft brand colors">
+          <span style="--swatch:{{ theme.dark_background_color }}" title="Dark background"></span>
+          <span style="--swatch:{{ theme.secondary_color }}" title="Deep blue"></span>
+          <span style="--swatch:{{ theme.primary_color }}" title="Primary"></span>
+          <span style="--swatch:{{ theme.accent_color }}" title="Sky blue"></span>
+          <span style="--swatch:{{ theme.background_color }}" title="Surface"></span>
+        </div>
+        <div class="theme-actions">
+          <a class="btn" href="{% url 'theme_edit' pk=theme.pk %}">Edit draft</a>
+          <a class="btn danger" href="{% url 'theme_delete' pk=theme.pk %}">Delete draft</a>
+          <form method="post" action="{% url 'theme_preview' pk=theme.pk %}">{% csrf_token %}<button class="btn" type="submit">Preview</button></form>
+          <form method="post" action="{% url 'theme_publish' pk=theme.pk %}">{% csrf_token %}<button class="btn primary" type="submit">Publish</button></form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty-state">No drafts yet. Create one to customize the public appearance.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel theme-reset-panel">
+  <div><h2>Restore defaults</h2><p>Publish a fresh theme using the WhiteRay starting palette. Saved drafts are retained.</p></div>
+  <form method="post" action="{% url 'theme_reset' %}">{% csrf_token %}<button class="btn" type="submit">Reset to default</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_meta.title|default:'Services' }} | {{ brand_name }}{% endblock %}
+{% block description %}{% if page_meta.description %}{{ page_meta.description }}{% elif site.services_page_description %}{{ site.services_page_description }}{% elif source_services_description %}{{ source_services_description }}{% else %}{{ site_description }}{% endif %}{% endblock %}
+{% block content %}
+{% if not site or site.services_page_hero_visible %}
+  <header class="services-page-hero">
+    <div class="container services-page-hero__content">
+      <p class="services-eyebrow{% if animated_icons.services_heading %} services-eyebrow--animated{% endif %}">{% if animated_icons.services_heading %}<img class="site-animated-icon" src="{{ animated_icons.services_heading.file.url }}" alt="">{% endif %}{{ site.services_page_eyebrow|default:source_services_subtitle|default:'OUR SERVICES' }}</p>
+      <h1>{{ site.services_page_heading|default:source_services_title|default:'We Offer a Wide Variety of IT Services' }}</h1>
+      <p class="services-page-hero__description">{{ site.services_page_description|default:source_services_description|default:'From concept to deployment, we provide comprehensive technology solutions that drive business growth and digital transformation.' }}</p>
+    </div>
+  </header>
+{% endif %}
+<section class="services-catalog" aria-label="Our services">
+  {% include 'components/service-feature-grid.html' %}
+  {% if services.has_other_pages %}
+    <nav class="pagination" aria-label="Services pages">
+      {% if services.has_previous %}<a href="?page={{ services.previous_page_number }}" aria-label="Previous page">{{ site_icons.carousel_previous }}</a>{% endif %}
+      <span aria-current="page">{{ services.number }} / {{ services.paginator.num_pages }}</span>
+      {% if services.has_next %}<a href="?page={{ services.next_page_number }}" aria-label="Next page">{{ site_icons.carousel_next }}</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% if process_steps %}
+  {% if not site or site.services_process_visible %}
+    {% include 'components/process-section.html' %}
+  {% endif %}
+{% endif %}
+{% endblock %}

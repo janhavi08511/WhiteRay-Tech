@@ -1,0 +1,17 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats-grid">
+  <article><span>Total services</span><strong>{{ service_count }}</strong></article>
+  <article><span>Total products</span><strong>{{ product_count }}</strong></article>
+  <article><span>Team members</span><strong>{{ team_count }}</strong></article>
+  <article><span>Published content</span><strong>{{ published_count }}</strong></article>
+  <article><span>Draft content</span><strong>{{ draft_count }}</strong></article>
+</div>
+<section class="panel"><h2>Recent activity</h2>
+  <table><thead><tr><th>User</th><th>Action</th><th>Object</th><th>Time</th></tr></thead><tbody>
+  {% for activity in activities %}<tr><td>{{ activity.user|default:'System' }}</td><td>{{ activity.action }}</td><td>{{ activity.object_type }}</td><td>{{ activity.created_at|date:"M d, Y H:i" }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">No activity yet.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+<section class="home-carousel" data-home-carousel data-carousel-autoplay="{% if home %}{{ home.hero_slider_autoplay|yesno:'true,false' }}{% else %}true{% endif %}" data-carousel-interval="{% if home %}{{ home.hero_slider_interval }}{% else %}6000{% endif %}" data-carousel-direction="{% if home %}{{ home.hero_slider_direction }}{% else %}left{% endif %}" data-carousel-transition="{% if home %}{{ home.hero_slider_transition_speed }}{% else %}650{% endif %}" role="region" aria-label="Homepage highlights" aria-roledescription="carousel">
+  <div class="home-carousel-slides">
+    {% for slide in hero_slides %}
+      <article class="home-carousel-slide{% if forloop.first %} is-active{% endif %}" data-carousel-slide role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"{% if not forloop.first %} inert{% endif %}>
+        <img class="home-carousel-image" src="{{ slide.image.url }}" alt="" aria-hidden="true"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+        <div class="home-carousel-overlay"></div>
+        <div class="home-carousel-content container">
+          {% if slide.subtitle %}<p class="eyebrow home-carousel-badge">{{ slide.subtitle }}</p>{% endif %}
+          {% if forloop.first %}<h1>{{ slide.heading }}</h1>{% else %}<h2>{{ slide.heading }}</h2>{% endif %}
+          {% if slide.description %}<p class="home-carousel-description">{{ slide.description }}</p>{% endif %}
+          <div class="hero-actions">
+            {% if slide.primary_cta_text and slide.primary_cta_url %}<a class="btn btn-primary" href="{{ slide.primary_cta_url }}" {% if slide.primary_cta_url == '/services/' %}data-home-section="services"{% elif slide.primary_cta_url == '/products/' %}data-home-section="products"{% elif slide.primary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{{ slide.primary_cta_text }}</a>{% endif %}
+            {% if slide.secondary_cta_text and slide.secondary_cta_url %}<a class="btn btn-secondary" href="{{ slide.secondary_cta_url }}" style="--slide-secondary-cta-background: {{ slide.secondary_cta_background_color }}; --slide-secondary-cta-color: {{ slide.secondary_cta_text_color }};" {% if slide.secondary_cta_url == '/services/' %}data-home-section="services"{% elif slide.secondary_cta_url == '/products/' %}data-home-section="products"{% elif slide.secondary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{{ slide.secondary_cta_text }}</a>{% endif %}
+          </div>
+          {% if home.hero_slider_statistics or statistics or source_hero_stats %}
+            <div class="home-carousel-statistics">
+              {% if home.hero_slider_statistics %}
+                {% for statistic in home.hero_slider_statistics %}<article class="home-carousel-stat"><strong>{{ statistic.value }}</strong><span>{{ statistic.label }}</span></article>{% endfor %}
+              {% elif statistics %}
+                {% for statistic in statistics %}<article class="home-carousel-stat"><strong>{{ statistic.value }}</strong><span>{{ statistic.label }}</span></article>{% endfor %}
+              {% else %}
+                {% for statistic in source_hero_stats %}<article class="home-carousel-stat"><strong>{{ statistic.value }}</strong><span>{{ statistic.label }}</span></article>{% endfor %}
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  {% if hero_slides|length > 1 %}
+    <div class="home-carousel-controls">
+      <button class="home-carousel-arrow home-carousel-previous" type="button" data-carousel-previous aria-label="Previous slide">{{ site_icons.carousel_previous }}</button>
+      <div class="home-carousel-dots" role="group" aria-label="Choose a slide">
+        {% for slide in hero_slides %}<button type="button" data-carousel-go="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}
+      </div>
+      <button class="home-carousel-arrow home-carousel-next" type="button" data-carousel-next aria-label="Next slide">{{ site_icons.carousel_next }}</button>
+      <button class="home-carousel-pause" type="button" data-carousel-pause>Pause slideshow</button>
+    </div>
+  {% endif %}
+  <a class="home-carousel-scroll" href="#home-content"><span>Scroll</span><span aria-hidden="true">{{ site_icons.carousel_scroll }}</span></a>
+</section>

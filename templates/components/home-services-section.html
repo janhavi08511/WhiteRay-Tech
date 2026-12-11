@@ -1,0 +1,15 @@
+<section class="home-services" id="services">
+  <header class="services-page-hero">
+    <div class="container services-page-hero__content">
+      <p class="services-eyebrow">{{ site.services_page_eyebrow|default:source_services_subtitle|default:'OUR SERVICES' }}</p>
+      <h2>{{ site.services_page_heading|default:source_services_title|default:'We Offer a Wide Variety of IT Services' }}</h2>
+      <p class="services-page-hero__description">{{ site.services_page_description|default:source_services_description|default:'From concept to deployment, we provide comprehensive technology solutions that drive business growth and digital transformation.' }}</p>
+    </div>
+  </header>
+  <div class="services-catalog" aria-label="Our services">
+    {% include 'components/service-feature-grid.html' with card_heading_level='h3' %}
+    {% if services %}
+      <p class="services-catalog__action"><a class="btn btn-secondary" href="{% url 'service_list' %}">View all services</a></p>
+    {% endif %}
+  </div>
+</section>

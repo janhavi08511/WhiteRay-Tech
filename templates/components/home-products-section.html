@@ -1,0 +1,21 @@
+<section class="product-showcase home-product-showcase" id="products">
+  <header class="products-page-hero">
+    <div class="container products-page-hero__content">
+      <p class="products-page-hero__eyebrow">{{ home_copy.products_section_eyebrow|default:site.product_page_eyebrow|default:source_projects_subtitle|default:'WHY CHOOSE US' }}</p>
+      <h2>{{ home_copy.products_section_heading|default:site.product_page_heading|default:source_projects_title|default:'Design the Concept of Your Business Idea Now' }}</h2>
+      <p>{{ home_copy.products_section_description|default:site.product_page_description|default:source_projects_description|default:'Explore our innovative projects that showcase cutting-edge technology and demonstrate our commitment to delivering exceptional digital solutions.' }}</p>
+    </div>
+  </header>
+  <div class="product-showcase__catalog">
+    <div class="container product-showcase-grid">
+      {% for product in products %}
+        {% include 'components/product-showcase-card.html' with card_heading_level='h3' product_category_fallback=site.product_card_category_fallback product_action_text=site.product_card_action_text %}
+      {% empty %}
+        <p class="product-showcase__empty">No products are currently published.</p>
+      {% endfor %}
+    </div>
+    {% if products %}
+      <p class="product-showcase__all"><a class="btn btn-secondary" href="/products/">{{ home_copy.products_section_button_text|default:'View all products' }}</a></p>
+    {% endif %}
+  </div>
+</section>

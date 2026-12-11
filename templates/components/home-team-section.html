@@ -1,0 +1,19 @@
+{% if site.team_section_visible %}
+  <section class="team-section team-section--home" id="team" aria-labelledby="home-team-title">
+    <div class="container">
+      <header class="team-section__heading">
+        <p class="team-eyebrow">{% if source_team_available and source_team_subtitle %}{{ source_team_subtitle }}{% else %}{{ site.team_section_eyebrow }}{% endif %}</p>
+        <h2 id="home-team-title">{% if source_team_available and source_team_title %}{{ source_team_title }}{% else %}{{ site.team_section_heading }}{% endif %}</h2>
+        <p>{% if source_team_available and source_team_description %}{{ source_team_description }}{% else %}{{ site.team_section_description }}{% endif %}</p>
+      </header>
+      <div class="team-member-grid team-member-grid--home">
+        {% for member in team %}
+          {% include 'components/team-member-card.html' %}
+        {% empty %}
+          <p class="empty-state">Team profiles are not currently published.</p>
+        {% endfor %}
+      </div>
+      <p class="team-section__action"><a class="team-section__button" href="{% url 'team' %}">{{ site.team_section_button_text }} <span aria-hidden="true">{{ site_icons.arrow_right }}</span></a></p>
+    </div>
+  </section>
+{% endif %}

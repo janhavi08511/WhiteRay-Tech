@@ -1,0 +1,32 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} Page{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / Page Manager</p><h1>{% if object %}Edit{% else %}Create{% endif %} Page</h1></div>
+  <div class="form-actions">
+    {% if object %}<a class="btn danger" href="{% url 'page_manager_delete' pk=object.pk %}">Delete page</a>{% endif %}
+    <a class="btn" href="{% url 'page_manager_list' %}">Back</a>
+  </div>
+</div>
+<section class="panel">
+  <form method="post" enctype="multipart/form-data" class="cms-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p><small>Leave the URL blank to generate it from the title. Reserved URLs are not allowed.</small></p>
+    <div class="form-actions"><button class="btn primary" type="submit">Save page</button></div>
+  </form>
+</section>
+<script>
+const titleInput = document.querySelector('#id_title');
+const slugInput = document.querySelector('#id_slug');
+const urlInput = document.querySelector('#id_url_path');
+if (titleInput && slugInput && !slugInput.value) {
+  titleInput.addEventListener('input', () => {
+    const slug = titleInput.value.toLowerCase().trim()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    slugInput.value = slug;
+    if (urlInput) urlInput.value = slug ? `/${slug}/` : '';
+  });
+}
+</script>
+{% endblock %}

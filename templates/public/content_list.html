@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_meta.title|default:'Insights' }} | {{ brand_name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div class="page-header-inner container">
+    {% include 'components/breadcrumbs.html' with current_label='Insights' %}
+    <p class="eyebrow">Knowledge and perspectives</p>
+    <h1>Insights</h1>
+    {% if site_description %}<p>{{ site_description }}</p>{% endif %}
+  </div>
+</header>
+<section class="section">
+  <form class="search-form" method="get" role="search">
+    <label class="visually-hidden" for="article-search">Search articles</label>
+    <input id="article-search" type="search" name="q" value="{{ search }}" placeholder="Search articles">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <div class="card-grid">
+    {% for article in articles %}
+      <article class="card article-card">
+        {% if article.featured_image %}<img class="article-thumb" src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">{% endif %}
+        <p class="eyebrow">{{ article.category|default:'Article' }}</p>
+        <h2>{{ article.title }}</h2>
+        <p class="article-date"><time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:'F j, Y' }}</time></p>
+        {% if article.excerpt %}<p>{{ article.excerpt }}</p>{% endif %}
+        <a class="card-link" href="{% url 'content_detail' article.slug %}">Read article <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+      </article>
+    {% empty %}
+      <p class="empty-state">{% if search %}No articles match “{{ search }}”.{% else %}No articles are currently published.{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% if articles.has_other_pages %}
+    <nav class="pagination" aria-label="Article pages">
+      {% if articles.has_previous %}<a href="?page={{ articles.previous_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}" aria-label="Previous page">{{ site_icons.carousel_previous }}</a>{% endif %}
+      <span aria-current="page">{{ articles.number }} / {{ articles.paginator.num_pages }}</span>
+      {% if articles.has_next %}<a href="?page={{ articles.next_page_number }}{% if search %}&q={{ search|urlencode }}{% endif %}" aria-label="Next page">{{ site_icons.carousel_next }}</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endblock %}

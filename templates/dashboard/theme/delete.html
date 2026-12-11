@@ -1,0 +1,15 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Delete theme draft{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Delete “{{ theme.name }}”?</h1>
+  <p>This permanently deletes the saved theme draft. The active website theme will not change.</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a class="btn" href="{% url 'theme_manager' %}">Cancel</a>
+      <button class="btn danger" type="submit">Delete draft</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

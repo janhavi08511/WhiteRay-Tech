@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load content_extras %}
+{% block title %}{{ article.seo_title|default:article.title }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ article.seo_description|default:article.excerpt }}{% endblock %}
+{% block og_title %}{{ article.seo_title|default:article.title }}{% endblock %}
+{% block og_description %}{{ article.seo_description|default:article.excerpt }}{% endblock %}
+{% block extra_head %}
+  {% if article.featured_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.featured_image.url }}">{% endif %}
+{% endblock %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with parent_label='Insights' parent_url='/content/' current_label=article.title %}
+<article class="detail">
+  <p class="eyebrow">{{ article.category|default:'Article' }}</p>
+  <h1>{{ article.title }}</h1>
+  {% if article.excerpt %}<p class="lead">{{ article.excerpt }}</p>{% endif %}
+  <div class="article-meta">
+    {% if article.author_display_name %}<span>{{ article.author_display_name }}</span>{% elif article.author %}<span>{{ article.author.get_full_name|default:article.author.username }}</span>{% endif %}
+    {% if article.published_at %}<time datetime="{{ article.published_at|date:'c' }}">{{ article.published_at|date:'F j, Y' }}</time>{% endif %}
+  </div>
+  {% if article.featured_image %}<img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="eager">{% endif %}
+  <div class="rich-text article-body">{{ article.body|article_markup }}</div>
+  {% if article.tags.all %}
+    <ul class="tag-list" aria-label="Article tags">{% for tag in article.tags.all %}<li>{{ tag.name }}</li>{% endfor %}</ul>
+  {% endif %}
+</article>
+{% endblock %}

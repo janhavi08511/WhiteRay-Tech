@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Page not found | {{ brand_name }}{% endblock %}
+{% block description %}The requested page could not be found.{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="page-header-inner container">
+    {% include 'components/breadcrumbs.html' with current_label='Not found' %}
+    <p class="eyebrow">404 · Page not found</p>
+    <h1>This page isn’t here.</h1>
+    <p>The address may have changed, or the page may no longer be available.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="{% url 'home' %}">Return home</a><a class="btn btn-secondary" href="/contact/">Contact us</a></div>
+  </div>
+</section>
+{% endblock %}

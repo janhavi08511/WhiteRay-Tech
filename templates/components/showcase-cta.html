@@ -1,0 +1,17 @@
+<section class="showcase-cta"{% if anchor_id %} id="{{ anchor_id }}"{% endif %} aria-labelledby="{{ heading_id }}">
+  <div class="container">
+    <div class="showcase-cta__panel">
+      <p class="showcase-cta__eyebrow">
+        <span aria-hidden="true">{{ site_icons.brand_mark }}</span>
+        {{ eyebrow|default:"LET'S BUILD TOGETHER" }}
+      </p>
+      <h2 id="{{ heading_id }}">{{ heading|default:'Ready to Build the Future?' }}</h2>
+      <p class="showcase-cta__description">{{ description|default:"Join the AI revolution with our cutting-edge solutions. Let's transform your business with intelligent technology and innovative approaches." }}</p>
+      <a class="showcase-cta__button" href="{{ button_url|default:'/contact/' }}">
+        <span aria-hidden="true">{{ site_icons.brand_mark }}</span>
+        {{ button_text|default:'Launch Your Project' }}
+        <span aria-hidden="true">{{ site_icons.arrow_right }}</span>
+      </a>
+    </div>
+  </div>
+</section>

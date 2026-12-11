@@ -1,0 +1,81 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if theme %}Edit{% else %}Create{% endif %} theme draft{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / Theme settings</p><h1>{% if theme %}Edit{% else %}Create{% endif %} theme draft</h1></div>
+  <div class="form-actions">
+    {% if theme %}<a class="btn danger" href="{% url 'theme_delete' pk=theme.pk %}">Delete draft</a>{% endif %}
+    <a class="btn" href="{% url 'theme_manager' %}">Back to themes</a>
+  </div>
+</div>
+<p>Saving creates or updates a draft. It will not change the public website until you publish it.</p>
+
+<form method="post" class="theme-editor">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <section class="panel theme-form-section">
+    <h2>Theme identity</h2>
+    <div class="theme-form-grid">
+      {% with field=form.name %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.appearance %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+    </div>
+  </section>
+
+  <section class="panel theme-form-section">
+    <h2>Brand colors</h2>
+    <p>Choose accessible colors for primary actions, light surfaces and dark sections.</p>
+    <div class="theme-form-grid theme-color-grid">
+      {% with field=form.primary_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.secondary_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.accent_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.dark_background_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.light_background_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.background_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.text_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.secondary_text_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.border_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.button_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.button_hover_color %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+    </div>
+  </section>
+
+  <section class="panel theme-form-section">
+    <h2>Typography</h2>
+    <div class="theme-form-grid">
+      {% with field=form.heading_font_family %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.font_family %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.heading_weight %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.body_weight %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.base_font_size %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.heading_scale %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.line_height %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+    </div>
+  </section>
+
+  <section class="panel theme-form-section">
+    <h2>Layout and components</h2>
+    <div class="theme-form-grid">
+      {% with field=form.content_max_width %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.section_spacing %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.container_padding %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.card_radius %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.button_radius %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.header_height %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.footer_layout_style %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+    </div>
+  </section>
+
+  <section class="panel theme-form-section">
+    <h2>Motion and visual effects</h2>
+    <div class="theme-form-grid">
+      {% with field=form.animations_enabled %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.gradients_enabled %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.hover_transitions_enabled %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.shadow_intensity %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+      {% with field=form.background_pattern_style %}{% include 'dashboard/theme/_field.html' %}{% endwith %}
+    </div>
+  </section>
+
+  <div class="form-actions"><button class="btn primary" type="submit">Save draft</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_meta.title|default:'Products' }} | {{ brand_name }}{% endblock %}
+{% block description %}{% if page_meta.description %}{{ page_meta.description }}{% elif site.product_page_description %}{{ site.product_page_description }}{% elif source_projects_description %}{{ source_projects_description }}{% else %}Explore our innovative projects that showcase cutting-edge technology and deliver exceptional digital solutions.{% endif %}{% endblock %}
+{% block content %}
+<div class="product-showcase">
+  {% if not site or site.product_page_hero_visible %}
+    <header class="products-page-hero">
+      <div class="container products-page-hero__content">
+        <p class="products-page-hero__eyebrow">{{ site.product_page_eyebrow|default:source_projects_subtitle|default:'WHY CHOOSE US' }}</p>
+        <h1>{{ site.product_page_heading|default:source_projects_title|default:'Design the Concept of Your Business Idea Now' }}</h1>
+        <p>{{ site.product_page_description|default:source_projects_description|default:'Explore our innovative projects that showcase cutting-edge technology and demonstrate our commitment to delivering exceptional digital solutions.' }}</p>
+      </div>
+    </header>
+  {% endif %}
+  <section class="product-showcase__catalog" aria-label="Our products">
+    <div class="container product-showcase-grid">
+      {% for product in products %}
+        {% include 'components/product-showcase-card.html' with product_category_fallback=site.product_card_category_fallback product_action_text=site.product_card_action_text %}
+      {% empty %}
+        <p class="product-showcase__empty">No products are currently published.</p>
+      {% endfor %}
+    </div>
+    {% if products.has_other_pages %}
+      <nav class="pagination" aria-label="Product pages">
+        {% if products.has_previous %}<a href="?page={{ products.previous_page_number }}" aria-label="Previous page">{{ site_icons.carousel_previous }}</a>{% endif %}
+        <span aria-current="page">{{ products.number }} / {{ products.paginator.num_pages }}</span>
+        {% if products.has_next %}<a href="?page={{ products.next_page_number }}" aria-label="Next page">{{ site_icons.carousel_next }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+  {% if not site or site.product_cta_visible %}
+    {% include 'components/showcase-cta.html' with heading_id='product-list-cta-title' eyebrow=site.product_cta_eyebrow heading=site.product_cta_heading description=site.product_cta_description button_text=site.product_cta_button_text button_url=site.product_cta_button_url %}
+  {% endif %}
+</div>
+{% endblock %}

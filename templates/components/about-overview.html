@@ -1,0 +1,68 @@
+<section class="about-overview{% if homepage %} about-overview--home{% endif %}"{% if homepage %} id="about"{% endif %} aria-labelledby="about-overview-title">
+  <div class="container about-overview__grid">
+    <article class="about-partner-card">
+      <header class="about-partner-card__heading">
+        <span class="about-partner-card__icon" aria-hidden="true">{% if homepage and animated_icons.home_about %}<img class="site-animated-icon" src="{{ animated_icons.home_about.file.url }}" alt="">{% else %}{{ site_icons.brand_mark }}{% endif %}</span>
+        <div>
+          <p class="about-eyebrow">{% if homepage %}ABOUT US{% else %}{{ site.about_partner_since }}{% endif %}</p>
+          <h2 id="about-overview-title">{% if about_intro %}{{ about_intro.title }}{% else %}{{ site.about_partner_heading }}{% endif %}</h2>
+        </div>
+      </header>
+      <p class="about-partner-card__description">{% if about_intro and about_intro.content %}{{ about_intro.content }}{% else %}{{ site.about_partner_description }}{% endif %}</p>
+      {% if about_statistics or about_default_statistics %}
+        <div class="about-metrics-grid" aria-label="Company highlights">
+          {% if about_statistics %}
+            {% for statistic in about_statistics|slice:':4' %}
+              <article class="about-metric-card">
+                <span class="about-metric-card__icon" aria-hidden="true">
+                  {% if forloop.counter == 1 %}{{ site_icons.metric_one }}{% elif forloop.counter == 2 %}{{ site_icons.metric_two }}{% elif forloop.counter == 3 %}{{ site_icons.metric_three }}{% else %}{{ site_icons.metric_four }}{% endif %}
+                </span>
+                <strong>{{ statistic.value }}</strong>
+                <span>{{ statistic.label }}</span>
+              </article>
+            {% endfor %}
+          {% else %}
+            {% for statistic in about_default_statistics %}
+              <article class="about-metric-card">
+                <span class="about-metric-card__icon" aria-hidden="true">
+                  {% if forloop.counter == 1 %}{{ site_icons.metric_one }}{% elif forloop.counter == 2 %}{{ site_icons.metric_two }}{% elif forloop.counter == 3 %}{{ site_icons.metric_three }}{% else %}{{ site_icons.metric_four }}{% endif %}
+                </span>
+                <strong>{{ statistic.value }}</strong>
+                <span>{{ statistic.label }}</span>
+              </article>
+            {% endfor %}
+          {% endif %}
+        </div>
+      {% endif %}
+      {% if site.about_page_cta_visible %}
+        <a class="about-overview__link" href="{% if homepage %}/about/{% else %}{{ site.about_page_cta_url }}{% endif %}">
+          {{ site.about_page_cta_text }} <span aria-hidden="true">{{ site_icons.arrow_right }}</span>
+        </a>
+      {% endif %}
+    </article>
+
+    <div class="about-highlight-list">
+      {% if about_features %}
+        {% for feature in about_features %}
+          <article class="about-highlight-card">
+            <span class="about-highlight-card__icon" aria-hidden="true">{{ feature.icon }}</span>
+            <div>
+              <h3>{{ feature.title }}</h3>
+              <p>{{ feature.content }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        {% for feature in site.about_highlights %}
+          <article class="about-highlight-card">
+            <span class="about-highlight-card__icon" aria-hidden="true">{{ feature.icon }}</span>
+            <div>
+              <h3>{{ feature.title }}</h3>
+              <p>{{ feature.description }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,17 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ object }} History{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="breadcrumb">Dashboard / {{ module_label }} / History</p><h1>{{ object }} history</h1></div><a class="btn" href="{% url 'dashboard_list' module=module %}">Back</a></div>
+<section class="panel">
+  <p>Restoring a revision creates an unpublished draft. You must publish it separately to change the live website.</p>
+  {% if draft and revisions %}
+    <div class="table-wrap"><table><thead><tr><th>Saved</th><th>By</th><th>Change</th><th>Action</th></tr></thead><tbody>
+      {% for revision in revisions %}
+        <tr><td>{{ revision.created_at|date:"M d, Y H:i" }}</td><td>{{ revision.created_by|default:"System" }}</td><td>{{ revision.note|default:"Saved snapshot" }}</td><td><form method="post" action="{% url 'dashboard_managed_draft_restore' module=module draft_id=draft.pk revision_pk=revision.pk %}" data-confirm="Restore this version as a draft? The live website will not change.">{% csrf_token %}<button class="link-button" type="submit">Restore as draft</button></form></td></tr>
+      {% endfor %}
+    </tbody></table></div>
+  {% else %}
+    <p class="empty">No saved revisions yet. Save a draft to start this content's revision history.</p>
+  {% endif %}
+</section>
+{% endblock %}

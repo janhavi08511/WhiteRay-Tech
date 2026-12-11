@@ -1,0 +1,54 @@
+<footer class="site-footer footer--{{ theme.footer_layout_style|default:'multi_column' }}">
+  <div class="footer-grid container">
+    <div class="footer-brand">
+      <a class="brand brand--footer" href="{% url 'home' %}" data-home-section="top">
+        {% if site and site.alternative_logo %}
+          <img class="brand-logo" src="{{ site.alternative_logo.url }}" alt="{{ brand_name|default:'WhiteRay Technologies' }} logo" width="{{ site.logo_width }}" height="{{ site.logo_height }}" loading="lazy">
+        {% elif site and site.logo %}
+          <span class="footer-logo-backdrop"><img class="brand-logo" src="{{ site.logo.url }}" alt="{{ brand_name|default:'WhiteRay Technologies' }} logo" width="{{ site.logo_width }}" height="{{ site.logo_height }}" loading="lazy"></span>
+        {% endif %}
+        <strong>{{ brand_name|default:'WhiteRay Technologies' }}</strong>
+      </a>
+      {% if site and site.footer_text %}<p>{{ site.footer_text }}</p>{% elif site and site.website_description %}<p>{{ site.website_description }}</p>{% endif %}
+    </div>
+    <div class="footer-links">
+      <h2>{% if site %}{{ site.footer_explore_heading|default:'Explore' }}{% else %}Explore{% endif %}</h2>
+      {% for item in nav_items %}{% if item.active %}<a href="{{ item.url }}" {% if item.url == '/' %}data-home-section="top"{% elif item.url == '/services/' %}data-home-section="services"{% elif item.url == '/products/' %}data-home-section="products"{% elif item.url == '/about/' %}data-home-section="about"{% elif item.url == '/team/' %}data-home-section="team"{% elif item.url == '/contact/' %}data-home-section="contact"{% endif %}>{{ item.label }}</a>{% endif %}{% endfor %}
+    </div>
+    {% if theme.footer_layout_style != 'simple' %}
+      <div class="footer-links">
+        <h2>{% if site %}{{ site.footer_services_heading|default:'Services' }}{% else %}Services{% endif %}</h2>
+        {% for service in footer_services %}<a href="{% url 'service_detail' service.slug %}">{{ service.title }}</a>{% endfor %}
+      </div>
+      <div class="footer-links">
+        <h2>{% if site %}{{ site.footer_projects_heading|default:'Projects' }}{% else %}Projects{% endif %}</h2>
+        {% for product in footer_products %}<a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>{% endfor %}
+      </div>
+    {% endif %}
+    {% if site %}
+      <div class="footer-contact">
+        <h2>{{ site.footer_contact_heading|default:'Contact' }}</h2>
+        {% if site.office_address %}<p>{{ site.office_address }}</p>{% endif %}
+        {% if site.contact_email %}<a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>{% endif %}
+        {% if site.phone_number %}<a href="tel:{{ site.phone_number }}">{{ site.phone_number }}</a>{% endif %}
+        {% if site.social_links %}
+          <div class="footer-socials" aria-label="Social links">
+            {% for label, url in site.social_links.items %}
+              {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label|title }}</a>{% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  {% if animated_icon_credits %}
+    <p class="footer-icon-credits container" aria-label="Animated icon credits">
+      <span>Animated icons:</span>
+      {% for credit in animated_icon_credits %}<a href="{{ credit.url }}" target="_blank" rel="noopener noreferrer">{{ credit.text }}</a>{% if not forloop.last %}<span aria-hidden="true"> · </span>{% endif %}{% endfor %}
+    </p>
+  {% endif %}
+  <div class="footer-bottom container">
+    <span>© {% now "Y" %} {{ brand_name|default:'WhiteRay Technologies' }}</span>
+    <a href="#top">Back to top {{ site_icons.back_to_top }}</a>
+  </div>
+</footer>

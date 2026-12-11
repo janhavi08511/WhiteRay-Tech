@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}{{ page.seo_title|default:page.title }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ page.seo_description|default:page.description|default:site_description }}{% endblock %}
+{% block og_title %}{{ page.seo_title|default:page.title }}{% endblock %}
+{% block og_description %}{{ page.seo_description|default:page.description|default:site_description }}{% endblock %}
+{% block extra_head %}
+  {% if page.og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ page.og_image.url }}">{% elif page.featured_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ page.featured_image.url }}">{% endif %}
+  {% if not page.indexable or draft_preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
+{% endblock %}
+{% block content %}
+{% if draft_preview %}<div class="preview-banner">Draft page preview — visible only to the configured administrator.</div>{% endif %}
+{% if page.featured_image %}<div class="page-featured"><img src="{{ page.featured_image.url }}" alt="{{ page.title }}" loading="eager"></div>{% endif %}
+{% if page.page_type == 'contact' %}
+  {% if site.contact_page_hero_visible %}
+    <header class="contact-page-hero">
+      <div class="container contact-page-hero__content">
+        <p class="contact-page-eyebrow"><span aria-hidden="true">{{ site_icons.brand_mark }}</span> {{ site.contact_page_eyebrow }}</p>
+        <h1>{% if site.contact_page_heading %}{{ site.contact_page_heading }}{% if site.contact_page_heading_accent %} <span>{{ site.contact_page_heading_accent }}</span>{% endif %}{% else %}{{ page.title }}{% endif %}</h1>
+        <p>{{ site.contact_page_description|default:page.description }}</p>
+      </div>
+    </header>
+  {% endif %}
+{% else %}
+<header class="page-header">
+  <div class="page-header-inner container">
+    {% include 'components/breadcrumbs.html' with current_label=page.title %}
+    <p class="eyebrow">{{ page.get_page_type_display }}</p>
+    <h1>{{ page.title }}</h1>
+    {% if page.description %}<p>{{ page.description }}</p>{% endif %}
+  </div>
+</header>
+{% endif %}
+<div class="dynamic-page{% if page.page_type == 'contact' %} dynamic-page--contact{% endif %}">
+  {% for section in sections %}
+    {% if page.page_type == 'contact' and section.type == 'contact' %}
+      {% include 'components/contact-page-section.html' %}
+    {% elif page.page_type == 'contact' and section.type == 'faq' and not section.config.items %}
+    {% elif page.page_type == 'contact' and section.type == 'spacer' and section.config.padding_top == None and section.config.padding_bottom == None %}
+    {% elif page.page_type == 'contact' and section.type == 'hero' and section.heading == 'Hero' and not section.subtitle and not section.description and not section.config.button_text and not section.config.background_image_url %}
+    {% else %}
+    <section
+      class="section dynamic-section section-{{ section.type|default:section.section_type }} font-{{ section.config.font_family }} layout-{{ section.config.layout }} image-fit-{{ section.config.image_fit }} image-position-{{ section.config.image_position }} image-ratio-{{ section.config.image_aspect_ratio }} hover-{{ section.config.hover_effect }}{% if section.config.bold %} dynamic-section--bold{% endif %}{% if section.config.italic %} dynamic-section--italic{% endif %}{% if section.config.hide_desktop %} hide-desktop{% endif %}{% if section.config.hide_tablet %} hide-tablet{% endif %}{% if section.config.hide_mobile %} hide-mobile{% endif %}"
+      {% if section.config.animation != 'none' %}data-animate="{{ section.config.animation }}"{% endif %}
+      data-animation-duration="{{ section.config.animation_duration }}"
+      data-animation-delay="{{ section.config.animation_delay }}"
+      data-stagger="{{ section.config.stagger }}"
+      style="{% if section.config.padding_top != None %}--section-pad-top:{{ section.config.padding_top }}px;{% endif %}{% if section.config.padding_bottom != None %}--section-pad-bottom:{{ section.config.padding_bottom }}px;{% endif %}--section-overlay-color:{{ section.config.overlay_color }};--section-overlay-opacity:{{ section.config.overlay_opacity_css }};--image-zoom:{{ section.config.image_zoom_css }};--animation-duration:{{ section.config.animation_duration }}ms;--animation-delay:{{ section.config.animation_delay }}ms;--carousel-transition:{{ section.config.slider_transition_speed }}ms;{% if section.config.background %}background-color:{{ section.config.background }};{% endif %}{% if section.config.text_color %}color:{{ section.config.text_color }};{% endif %}{% if section.config.alignment %}text-align:{{ section.config.alignment }};{% endif %}{% if section.config.font_size %}font-size:{{ section.config.font_size }}px;{% endif %}"
+    >
+      {% if section.config.background_image_url %}
+        <img class="dynamic-section-background{% if section.config.overlay_opacity %} has-overlay{% endif %}" src="{{ section.config.background_image_url }}" alt="" aria-hidden="true" loading="lazy">
+        {% if section.config.overlay_opacity %}<span class="dynamic-section-overlay" aria-hidden="true"></span>{% endif %}
+      {% endif %}
+      <div class="dynamic-section-content">
+        {% if section.type != 'hero' and section.section_type != 'hero' and section.type != 'cta' and section.section_type != 'cta' %}
+          {% if section.heading or section.subtitle or section.description %}
+            <header class="section-heading">
+              {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+              {% if section.subtitle %}<p class="section-subtitle">{{ section.subtitle }}</p>{% endif %}
+              {% if section.description %}<div class="section-description">{{ section.description|linebreaks }}</div>{% endif %}
+            </header>
+          {% endif %}
+        {% endif %}
+        {% include 'components/dynamic-section-content.html' %}
+      </div>
+    </section>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

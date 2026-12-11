@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.seo_title|default:product.name }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ product.seo_description|default:product.short_description }}{% endblock %}
+{% block og_title %}{{ product.seo_title|default:product.name }}{% endblock %}
+{% block og_description %}{{ product.seo_description|default:product.short_description }}{% endblock %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with parent_label='Products' parent_url='/products/' current_label=product.name %}
+<article class="detail">
+  {% if product.category %}<p class="eyebrow">{{ product.category }}</p>{% else %}<p class="eyebrow">{{ site.product_detail_category_label|default:'Product' }}</p>{% endif %}
+  <h1>{{ product.name }}</h1>
+  <p class="lead">{{ product.short_description }}</p>
+  {% if product.cover_image %}<img src="{{ product.cover_image.url }}" alt="{{ product.name }}" loading="eager">{% endif %}
+  <div class="rich-text">{{ product.description|linebreaks }}</div>
+  {% if product.features %}
+    <section class="detail-section"><h2>{{ site.product_detail_features_heading|default:'Key details' }}</h2><ul class="tag-list">{% for feature in product.features %}<li>{{ feature }}</li>{% endfor %}</ul></section>
+  {% endif %}
+  {% if product.technologies %}
+    <section class="detail-section"><h2>{{ site.product_detail_technologies_heading|default:'Technologies' }}</h2><ul class="tag-list">{% for technology in product.technologies %}<li>{{ technology }}</li>{% endfor %}</ul></section>
+  {% endif %}
+  {% if product.demo_url or product.documentation_url %}
+    <div class="detail-actions">
+      {% if product.demo_url %}<a class="btn btn-primary" href="{{ product.demo_url }}" target="_blank" rel="noopener noreferrer">{{ site.product_detail_demo_button_text|default:'Visit project' }}</a>{% endif %}
+      {% if product.documentation_url %}<a class="btn btn-secondary" href="{{ product.documentation_url }}" target="_blank" rel="noopener noreferrer">{{ site.product_detail_documentation_button_text|default:'Documentation' }}</a>{% endif %}
+    </div>
+  {% endif %}
+</article>
+{% if not site or site.product_cta_visible %}
+  {% include 'components/showcase-cta.html' with heading_id='product-detail-cta-title' eyebrow=site.product_cta_eyebrow heading=site.product_cta_heading description=site.product_cta_description button_text=site.product_cta_button_text button_url=site.product_cta_button_url %}
+{% endif %}
+{% endblock %}

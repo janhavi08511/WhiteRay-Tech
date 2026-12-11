@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_meta.title|default:'About Us' }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ site.about_page_description|default:site_description }}{% endblock %}
+{% block content %}
+<div class="about-page">
+  {% if site.about_page_hero_visible %}
+    <header class="about-page-hero">
+      <div class="container about-page-hero__content">
+        <p class="about-eyebrow about-eyebrow--pill"><span aria-hidden="true">{% if animated_icons.about_page_hero %}<img class="site-animated-icon" src="{{ animated_icons.about_page_hero.file.url }}" alt="">{% else %}{{ site_icons.brand_mark }}{% endif %}</span> {{ site.about_page_eyebrow }}</p>
+        <h1>{{ site.about_page_heading }}</h1>
+        <p>{{ site.about_page_description }}</p>
+      </div>
+    </header>
+  {% endif %}
+
+  {% if site.about_trust_section_visible %}
+    {% include 'components/about-overview.html' %}
+  {% endif %}
+
+  <section class="about-details" id="about-details" aria-label="Company story">
+    <div class="container about-details__grid">
+      {% for detail in about_details %}
+        <article class="about-detail-card about-detail-card--{{ detail.section.get_section_type_display|slugify }}">
+          <p class="about-eyebrow">{{ detail.section.get_section_type_display }}</p>
+          {% if detail.year %}<p class="about-detail-card__year">{{ detail.year }}</p>{% endif %}
+          <h2>{{ detail.section.title }}</h2>
+          {% if detail.section.content %}<div class="about-detail-card__copy">{{ detail.section.content|linebreaks }}</div>{% endif %}
+          {% if detail.items %}
+            <ul class="about-detail-card__items">
+              {% for item in detail.items %}
+                <li><strong>{{ item.title }}</strong>{% if item.body %}<span>{{ item.body }}</span>{% endif %}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if detail.section.image %}<img class="about-detail-card__image" src="{{ detail.section.image.url }}" alt="{{ detail.section.title }}" loading="lazy">{% endif %}
+        </article>
+      {% empty %}
+        <p class="empty-state">Company story and milestones will appear here when added in About Manager.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% include 'components/home-clients-partners.html' %}
+</div>
+{% endblock %}

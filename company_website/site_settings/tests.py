@@ -1,0 +1,156 @@
+from django.test import TestCase
+from django.core.exceptions import ValidationError
+
+from company_website.page_builder.models import Page, PageSection
+from .forms import ContactManagerForm, SiteSettingsForm
+from .models import ContactInquiry, SiteSettings, validate_icon_overrides
+
+
+class ContactInquiryTests(TestCase):
+    def setUp(self):
+        self.page = Page.objects.create(
+            title='Contact Us',
+            slug='contact',
+            url_path='/contact/',
+            page_type='contact',
+            status='published',
+        )
+        PageSection.objects.create(
+            page=self.page,
+            section_type='contact',
+            heading='Start a conversation',
+            order=0,
+        )
+
+    def test_contact_page_renders_the_new_contact_layout(self):
+        response = self.client.get('/contact/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'contact-page-hero')
+        self.assertContains(response, 'Build Your')
+        self.assertContains(response, 'Next Solution')
+        self.assertContains(response, 'contact-info-card')
+        self.assertContains(response, 'contact-form-card')
+        self.assertContains(response, 'Security Verification')
+        self.assertContains(response, 'contact-captcha-question')
+
+    def test_contact_page_renders_configured_contact_details_and_map(self):
+        SiteSettings.objects.create(
+            contact_email='hello@example.test',
+            phone_number='+1-555-0100',
+            office_address='Nashik, Maharashtra',
+            contact_map_embed_url='https://www.google.com/maps/embed?pb=example',
+            icon_overrides={'phone': '✦'},
+        )
+
+        response = self.client.get('/contact/')
+
+        self.assertContains(response, 'hello@example.test')
+        self.assertContains(response, '+1-555-0100')
+        self.assertContains(response, 'contact-method-icon--phone" aria-hidden="true">✦')
+        self.assertContains(response, 'Nashik, Maharashtra')
+        self.assertContains(response, 'contact-map-fallback')
+        self.assertContains(response, 'https://www.google.com/maps/embed?pb=example')
+
+    def test_valid_contact_submission_is_saved_for_cms_review(self):
+        response = self.client.get('/contact/')
+        captcha_answer = self.client.session['contact_captcha_answer']
+
+        response = self.client.post('/contact/', {
+            'name': 'Taylor Example',
+            'email': 'taylor@example.test',
+            'phone': '',
+            'company': 'Example Co',
+            'service_interest': 'AI Consultancy',
+            'message': 'We would like to discuss a demo.',
+            'captcha_answer': captcha_answer,
+            'consent': 'on',
+        }, follow=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ContactInquiry.objects.count(), 1)
+        inquiry = ContactInquiry.objects.get()
+        self.assertTrue(inquiry.consent)
+        self.assertEqual(inquiry.status, 'new')
+        self.assertContains(response, 'No email was sent.')
+
+    def test_invalid_contact_submission_shows_errors_without_saving(self):
+        self.client.get('/contact/')
+        response = self.client.post('/contact/', {
+            'name': 'Taylor Example',
+            'email': 'not-an-email',
+            'service_interest': '',
+            'message': '',
+            'captcha_answer': self.client.session['contact_captcha_answer'],
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ContactInquiry.objects.count(), 0)
+        self.assertContains(response, 'Enter a valid email address.')
+        self.assertContains(response, 'This field is required.')
+
+    def test_incorrect_contact_verification_is_rejected(self):
+        self.client.get('/contact/')
+        response = self.client.post('/contact/', {
+            'name': 'Taylor Example',
+            'email': 'taylor@example.test',
+            'service_interest': 'A project inquiry',
+            'message': 'Please contact me.',
+            'captcha_answer': '0',
+            'consent': 'on',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(ContactInquiry.objects.count(), 0)
+        self.assertContains(response, 'The verification answer is incorrect.')
+
+    def test_header_cta_rejects_non_web_url_schemes(self):
+        unsafe = SiteSettingsForm(data={
+            'header_cta_text': 'Open',
+            'header_cta_url': 'javascript:alert(1)',
+        })
+        self.assertFalse(unsafe.is_valid())
+        self.assertIn('header_cta_url', unsafe.errors)
+
+        local = SiteSettingsForm(data={
+            'header_cta_text': 'Open',
+            'header_cta_url': '/contact/',
+            'logo_width': 176,
+            'logo_height': 48,
+            'logo_display_mode': 'image_and_name',
+        })
+        self.assertTrue(local.is_valid(), local.errors)
+
+    def test_contact_map_setting_accepts_only_google_maps_embed_urls(self):
+        valid = ContactManagerForm(data={
+            'contact_map_embed_url': 'https://www.google.com/maps/embed?pb=example',
+        })
+        self.assertTrue(valid.is_valid(), valid.errors)
+
+        invalid = ContactManagerForm(data={
+            'contact_map_embed_url': 'https://example.test/maps/embed',
+        })
+        self.assertFalse(invalid.is_valid())
+        self.assertIn('contact_map_embed_url', invalid.errors)
+
+    def test_icon_picker_values_are_saved_for_site_and_about_highlights(self):
+        form = SiteSettingsForm(data={
+            'logo_width': 176,
+            'logo_height': 48,
+            'logo_display_mode': 'image_and_name',
+            'about_highlights': (
+                '[{"icon":"✦","title":"Innovation","description":"Built for change."}]'
+            ),
+            'site_icon_arrow_right': '✦',
+            'about_highlight_icon_0': '☼',
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+        settings = form.save(commit=False)
+        self.assertEqual(settings.icon_overrides['arrow_right'], '✦')
+        self.assertEqual(settings.about_highlights[0]['icon'], '☼')
+        self.assertIn('data-icon-picker', form.fields['site_icon_arrow_right'].widget.attrs)
+
+    def test_icon_settings_reject_non_string_values(self):
+        with self.assertRaises(ValidationError):
+            validate_icon_overrides({'arrow_right': []})

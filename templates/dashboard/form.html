@@ -1,0 +1,92 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} {{ module_label|default:module|title }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / {{ module_label|default:module|title }}</p><h1>{% if object.pk %}Edit{% else %}Create{% endif %} {{ module_label|default:module|title }}</h1></div>
+  <div class="form-actions">
+    {% if object.pk and module != 'home' and module != 'settings' and module != 'seo' %}
+      <a class="btn danger" href="{% url 'dashboard_delete' module=module pk=object.pk %}">
+        {% if module == 'about' and object.section_type == 'history' %}Delete history item
+        {% elif module == 'about' and object.section_type == 'achievement' and object.title|lower == 'testimonials' %}Delete testimonials
+        {% elif module == 'about' and object.section_type == 'achievement' %}Delete achievement
+        {% elif module == 'about' %}Delete section
+        {% else %}Delete{% endif %}
+      </a>
+    {% elif managed_content and draft and not object.pk and module != 'home' and module != 'settings' and module != 'seo' %}
+      <form method="post" action="{% url 'dashboard_managed_draft_delete' module=module draft_id=draft.pk %}" data-confirm="Discard this unpublished draft? This cannot be undone.">
+        {% csrf_token %}<button class="btn danger" type="submit">Delete draft</button>
+      </form>
+    {% endif %}
+    <a class="btn" href="{% url 'dashboard_list' module=module %}">Back</a>
+  </div>
+</div>
+{% if managed_content and draft %}
+  <section class="panel draft-toolbar">
+    <div><strong>{% if draft.is_deleted %}Removal draft{% else %}Unpublished draft{% endif %}</strong><p>Changes here are not public until you publish them.</p></div>
+    <div class="form-actions">
+      <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">Preview draft</a>
+      {% if module == 'settings' %}
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=products" target="_blank" rel="noopener">Preview Products</a>
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=product-detail" target="_blank" rel="noopener">Preview Product detail</a>
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=services" target="_blank" rel="noopener">Preview Services</a>
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=about" target="_blank" rel="noopener">Preview About</a>
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=team" target="_blank" rel="noopener">Preview Team</a>
+      {% elif module == 'about' and draft.payload.section_type == 'process' %}
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=services" target="_blank" rel="noopener">Preview Services</a>
+      {% elif module == 'about' %}
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">Preview About</a>
+      {% elif module == 'team' %}
+        <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">Preview Team</a>
+      {% endif %}
+      <form method="post" action="{% url 'dashboard_managed_draft_publish' module=module draft_id=draft.pk %}" data-confirm="{% if draft.is_deleted %}Publish this removal? The item will no longer be publicly visible.{% else %}Publish this draft to the public website?{% endif %}">{% csrf_token %}<button class="btn primary" type="submit">{% if draft.is_deleted %}Publish removal{% else %}Publish draft{% endif %}</button></form>
+    </div>
+  </section>
+{% endif %}
+<section class="panel">
+  <form method="post" enctype="multipart/form-data" class="cms-form">{% csrf_token %}
+    {% if module == 'animated_icons' %}<p class="form-intro">Browse <a href="https://www.flaticon.com/animated-icons-most-downloaded" target="_blank" rel="noopener noreferrer">Flaticon animated icons</a>, download an animated GIF, and upload it here. Icon files are stored with this website. Enter the required creator attribution; active credits appear in the public footer.</p>{% endif %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.is_hidden %}
+        {{ field }}
+      {% else %}
+        {% if field.name == 'site_icon_brand_mark' %}<h2 class="form-section-heading">Site-wide icon picker</h2>{% endif %}
+        {% if field.name == 'about_highlight_icon_0' %}<h2 class="form-section-heading">About highlight icons</h2>{% endif %}
+        <div class="form-field{% if 'icon' in field.name %} form-field--icon-picker{% endif %}">
+          {{ field.label_tag }}{{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+          {% if field.field.widget.input_type == 'file' %}
+            <div class="upload-preview" data-file-preview="{{ field.name }}">
+              {% for file_preview in file_previews %}
+                {% if file_preview.name == field.name %}<img src="{{ file_preview.url }}" alt="Current {{ field.label|lower }}" loading="lazy"><a href="{{ file_preview.url }}" target="_blank" rel="noopener">View current file</a>{% endif %}
+              {% endfor %}
+            </div>
+            {% if managed_content %}
+              <input type="hidden" name="media_asset_{{ field.name }}" value="">
+              <div class="form-actions">
+                <button class="btn" type="button" data-media-picker-open data-target-field="{{ field.name }}">Choose from Media Library</button>
+                <img data-selected-media-preview alt="" hidden style="max-width:180px;max-height:120px;object-fit:contain">
+                <small data-selected-media-name></small>
+              </div>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <div class="form-actions"><button class="btn primary" type="submit">{% if managed_content %}Save as draft{% else %}Save{% endif %}</button></div>
+  </form>
+</section>
+{% if managed_content and draft and revisions %}
+  <section class="panel">
+    <h2>Revision history</h2>
+    <p>Restoring a revision creates a draft. It does not publish the restored content.</p>
+    <div class="table-wrap"><table><thead><tr><th>Saved</th><th>By</th><th>Change</th><th>Action</th></tr></thead><tbody>
+      {% for revision in revisions %}
+        <tr><td>{{ revision.created_at|date:"M d, Y H:i" }}</td><td>{{ revision.created_by|default:"System" }}</td><td>{{ revision.note|default:"Saved snapshot" }}</td><td><form method="post" action="{% url 'dashboard_managed_draft_restore' module=module draft_id=draft.pk revision_pk=revision.pk %}" data-confirm="Restore this version as a draft? The live website will not change.">{% csrf_token %}<button class="link-button" type="submit">Restore as draft</button></form></td></tr>
+      {% endfor %}
+    </tbody></table></div>
+  </section>
+{% endif %}
+{% if managed_content %}{% include 'dashboard/media/picker.html' %}{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Media Library{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / Media Library</p><h1>Media Library</h1><p>Preview each image, see where it is used, and assign it to a website image slot.</p></div>
+  <a class="btn primary" href="{% url 'dashboard_create' module='media' %}">Upload media</a>
+</div>
+<section class="panel">
+  <form class="search-bar" method="get">
+    <input name="q" value="{{ search }}" placeholder="Search media...">
+    <select name="type" aria-label="Filter media type">
+      <option value="">All media</option>
+      <option value="image"{% if media_type == 'image' %} selected{% endif %}>Images</option>
+      <option value="video"{% if media_type == 'video' %} selected{% endif %}>Videos</option>
+      <option value="document"{% if media_type == 'document' %} selected{% endif %}>Documents</option>
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div class="media-library-grid">
+    {% for row in rows %}
+      <article class="media-library-card">
+        {% if row.is_image %}
+          <img class="media-library-preview" src="{{ row.object.file.url }}" alt="{{ row.object.alt_text|default:row.object.name }}">
+        {% elif row.object.file_type|slice:":6" == "video/" %}
+          <video class="media-library-preview" src="{{ row.object.file.url }}" controls preload="metadata"></video>
+        {% else %}
+          <div class="media-library-file" aria-label="Non-image file">FILE</div>
+        {% endif %}
+        <div class="media-library-details">
+          <h2>{{ row.object.name }}</h2>
+          <p>{{ row.object.file_type|default:'File' }} · {{ row.object.size|filesizeformat }}{% if row.object.width and row.object.height %} · {{ row.object.width }} × {{ row.object.height }} px{% endif %}</p>
+          {% if row.object.alt_text %}<p>Alt text: {{ row.object.alt_text }}</p>{% endif %}
+          <h3>Currently displayed in</h3>
+          {% if row.used_in %}<ul>{% for location in row.used_in %}<li>{{ location }}</li>{% endfor %}</ul>{% else %}<p>Not assigned to a website image slot.</p>{% endif %}
+          <div class="media-library-actions">
+            <a href="{% url 'dashboard_edit' module='media' pk=row.object.pk %}">Edit file details</a>
+            <form method="post" action="{% url 'dashboard_delete' module='media' pk=row.object.pk %}" data-confirm="Delete this file? It will also be removed from any website placements and saved drafts. This cannot be undone.">
+              {% csrf_token %}
+              <button class="btn danger" type="submit">Delete file</button>
+            </form>
+          </div>
+          {% if row.is_image %}
+            <form method="post" class="media-placement-form">{% csrf_token %}
+              <input type="hidden" name="action" value="assign_asset">
+              <input type="hidden" name="asset_id" value="{{ row.object.pk }}">
+              <label>Display this image in
+                <select name="target" required>
+                  <option value="">Choose a placement</option>
+                  {% for key, label in placement_choices %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+                </select>
+              </label>
+              <button class="btn primary" type="submit">Update placement</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">No media found. Upload an image to get started.</p>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}<div class="pagination">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ search }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ search }}">Next</a>{% endif %}</div>{% endif %}
+</section>
+<style>
+.media-library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.media-library-card{display:grid;grid-template-columns:minmax(110px,150px) minmax(0,1fr);gap:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+.media-library-preview,.media-library-file{width:100%;height:150px;object-fit:contain;border-radius:8px;background:#f1f5f9}
+.media-library-file{display:grid;place-items:center;color:#64748b;font-weight:800}
+.media-library-details{min-width:0}.media-library-details h2{margin:0 0 6px;font-size:1rem;overflow-wrap:anywhere}.media-library-details h3{margin:12px 0 4px;font-size:.86rem}
+.media-library-details p,.media-library-details ul{margin:5px 0;color:#475569;font-size:.85rem}.media-library-details ul{padding-left:18px}
+.media-library-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}.media-library-actions a{color:#2563eb;font-weight:700;text-decoration:none}.media-library-actions form{margin:0}.media-library-actions .btn{min-height:36px;padding:7px 10px}
+.media-placement-form{display:grid;gap:8px;margin-top:12px}.media-placement-form label{display:grid;gap:5px;font-size:.85rem;font-weight:700}
+.media-placement-form select{width:100%;min-width:0;padding:8px;border:1px solid #d8e0ec;border-radius:8px;background:#fff}
+@media(max-width:600px){.media-library-card{grid-template-columns:1fr}.media-library-preview,.media-library-file{height:190px}}
+</style>
+{% endblock %}

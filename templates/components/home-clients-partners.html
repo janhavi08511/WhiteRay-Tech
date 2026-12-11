@@ -1,0 +1,75 @@
+{% if managed_clients or source_clients %}
+  <section class="relationship-section relationship-section--clients" id="clients" aria-labelledby="home-clients-title">
+    <div class="container">
+      <header class="relationship-section__heading">
+        <p class="about-eyebrow about-eyebrow--pill"><span aria-hidden="true">{% if animated_icons.clients_heading %}<img class="site-animated-icon" src="{{ animated_icons.clients_heading.file.url }}" alt="">{% else %}{{ site_icons.clients }}{% endif %}</span> OUR CLIENTS</p>
+        <h2 id="home-clients-title">Trusted by <span>Industry Leaders</span></h2>
+        <p>We're proud to partner with innovative companies across various industries, delivering exceptional digital solutions that drive growth and success.</p>
+      </header>
+      <div class="relationship-card-grid relationship-card-grid--clients">
+        {% if managed_clients %}
+          {% for client in managed_clients %}
+            <article class="relationship-card relationship-card--client">
+              <div class="relationship-card__logo">
+                {% if client.logo %}<img data-relationship-logo src="{{ client.logo.url }}" alt="" aria-hidden="true" loading="lazy">{% elif client.logo_url %}<img data-relationship-logo src="{{ client.logo_url }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+                <span class="relationship-card__monogram" {% if client.logo or client.logo_url %}hidden{% endif %} aria-hidden="true">{{ client.name|slice:':2'|upper }}</span>
+              </div>
+              <h3>{{ client.name }}</h3>
+            </article>
+          {% endfor %}
+        {% else %}
+          {% for client in source_clients %}
+            <article class="relationship-card relationship-card--client">
+              <div class="relationship-card__logo">
+                {% if client.logoUrl %}<img data-relationship-logo src="{{ client.logoUrl }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+                <span class="relationship-card__monogram" {% if client.logoUrl %}hidden{% endif %} aria-hidden="true">{{ client.name|slice:':2'|upper }}</span>
+              </div>
+              <h3>{{ client.name }}</h3>
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}
+
+{% if managed_partners or source_cloud_partners %}
+  <section class="relationship-section relationship-section--partners" id="partners" aria-labelledby="home-partners-title">
+    <div class="container">
+      <header class="relationship-section__heading">
+        <p class="about-eyebrow about-eyebrow--pill"><span aria-hidden="true">{% if animated_icons.partners_heading %}<img class="site-animated-icon" src="{{ animated_icons.partners_heading.file.url }}" alt="">{% else %}{{ site_icons.partners }}{% endif %}</span> PARTNERS</p>
+        <h2 id="home-partners-title">Powered by <span>Leading Partners</span></h2>
+        <p>We leverage the world's most trusted cloud infrastructure providers to deliver scalable, secure, and high-performance solutions for your business.</p>
+      </header>
+      <div class="relationship-card-grid relationship-card-grid--partners">
+        {% if managed_partners %}
+          {% for partner in managed_partners %}
+            <article class="relationship-card relationship-card--partner">
+              <div class="relationship-card__logo">
+                {% if partner.logo %}<img data-relationship-logo src="{{ partner.logo.url }}" alt="" aria-hidden="true" loading="lazy">{% elif partner.logo_url %}<img data-relationship-logo src="{{ partner.logo_url }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+                <span class="relationship-card__monogram" {% if partner.logo or partner.logo_url %}hidden{% endif %} aria-hidden="true">{{ partner.name|slice:':2'|upper }}</span>
+              </div>
+              <h3>{{ partner.name }}</h3>
+              {% if partner.description %}<p>{{ partner.description }}</p>{% endif %}
+              {% if partner.tags %}<div class="relationship-card__tags">{% for tag in partner.tags %}<span class="relationship-card__tag">{{ tag }}</span>{% endfor %}</div>{% endif %}
+            </article>
+          {% endfor %}
+        {% else %}
+          {% for partner in source_cloud_partners %}
+            <article class="relationship-card relationship-card--partner">
+              <div class="relationship-card__logo">
+                {% if partner.logoUrl %}<img data-relationship-logo src="{{ partner.logoUrl }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+                <span class="relationship-card__monogram" {% if partner.logoUrl %}hidden{% endif %} aria-hidden="true">{{ partner.name|slice:':2'|upper }}</span>
+              </div>
+              <h3>{{ partner.name }}</h3>
+              {% if partner.description %}<p>{{ partner.description }}</p>{% endif %}
+              {% if partner.certifications %}
+                <div class="relationship-card__tags">{% for certification in partner.certifications %}<span class="relationship-card__tag">{{ certification }}</span>{% endfor %}</div>
+              {% endif %}
+            </article>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}

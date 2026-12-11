@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_meta.title|default:'Our Team' }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ site.team_page_description|default:site_description }}{% endblock %}
+{% block content %}
+<div class="team-page">
+  {% if site.team_page_hero_visible %}
+    <header class="team-page-hero">
+      <div class="container team-page-hero__content">
+        <p class="team-eyebrow team-eyebrow--pill"><span aria-hidden="true">{{ site_icons.brand_mark }}</span> {{ site.team_page_eyebrow }}</p>
+        <h1>{{ site.team_page_heading }}</h1>
+        <p>{{ site.team_page_description }}</p>
+        <a class="team-page-hero__link" href="{{ site.team_page_cta_url }}">{{ site.team_page_cta_text }} <span aria-hidden="true">{{ site_icons.arrow_right }}</span></a>
+      </div>
+    </header>
+  {% endif %}
+
+  {% if site.team_section_visible %}
+    <section class="team-section" id="team-members" aria-labelledby="team-members-title">
+      <div class="container">
+        <header class="team-section__heading">
+          <p class="team-eyebrow team-eyebrow--pill"><span aria-hidden="true">{{ site_icons.team }}</span> {{ site.team_section_eyebrow }}</p>
+          <h2 id="team-members-title">{{ site.team_section_heading }}</h2>
+          <p>{{ site.team_section_description }}</p>
+        </header>
+        <div class="team-member-grid">
+          {% for member in team %}
+            {% include 'components/team-member-card.html' %}
+          {% empty %}
+            <p class="empty-state">No team members are currently listed. Add profiles in Team Manager.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

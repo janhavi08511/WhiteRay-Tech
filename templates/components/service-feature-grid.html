@@ -1,0 +1,26 @@
+<div class="container services-grid">
+  {% for service in services %}
+    <article class="service-feature-card">
+      {% if service.card_visual == 'cover' and service.cover_image %}
+        <img class="service-feature-card__background" src="{{ service.cover_image.url }}" alt="" aria-hidden="true" loading="lazy">
+      {% else %}
+        <div class="service-feature-card__background service-feature-card__background--abstract" aria-hidden="true"></div>
+      {% endif %}
+      <div class="service-feature-card__content">
+        <div class="service-feature-card__icon" aria-hidden="true">
+          {% include 'components/service-icon.html' with service=service %}
+        </div>
+        {% if card_heading_level == 'h3' %}<h3>{{ service.title }}</h3>{% else %}<h2>{{ service.title }}</h2>{% endif %}
+        <p class="service-feature-card__description">{{ service.short_description }}</p>
+        {% if service.features %}
+          <ul class="service-feature-card__features">
+            {% for feature in service.features|slice:':3' %}<li>{{ feature }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        <a class="service-feature-card__link" href="/contact/">Explore service <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+      </div>
+    </article>
+  {% empty %}
+    <p class="empty-state">No services are currently published.</p>
+  {% endfor %}
+</div>

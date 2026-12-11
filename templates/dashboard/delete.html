@@ -1,0 +1,20 @@
+{% extends 'dashboard/base.html' %}
+{% block content %}
+<section class="panel">
+  <h1>Delete {{ object }}</h1>
+  {% if module == 'media' %}
+    <p>This permanently deletes the file, removes it from website placements, and clears matching saved drafts and revisions.</p>
+  {% elif staged %}
+    <p>This saves a removal draft. The published item stays visible until you publish the removal.</p>
+  {% else %}
+    <p>Are you sure you want to delete this record?</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+      <a class="btn" href="{% url 'dashboard_list' module=module %}">Cancel</a>
+      <button class="btn danger" type="submit">{% if staged %}Stage removal{% else %}Confirm delete{% endif %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

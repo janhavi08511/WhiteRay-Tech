@@ -1,0 +1,80 @@
+{% if section.type == 'hero' or section.section_type == 'hero' %}
+  <div class="dynamic-hero-content">
+    {% if section.subtitle %}<p class="eyebrow">{{ section.subtitle }}</p>{% endif %}
+    {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+    {% if section.description %}<div class="section-description">{{ section.description|linebreaks }}</div>{% endif %}
+    {% if section.config.button_visible and section.config.button_text and section.config.button_url %}<a class="btn btn-primary" href="{{ section.config.button_url }}">{{ section.config.button_text }}</a>{% endif %}
+  </div>
+{% elif section.type == 'image' or section.section_type == 'image' or section.type == 'image_text' or section.section_type == 'image_text' %}
+  {% if section.config.image_url or section.image_url %}
+    <figure class="section-image-wrap">
+      <img class="section-image" src="{{ section.config.image_url|default:section.image_url }}" alt="{{ section.config.image_alt|default:section.heading }}" loading="lazy">
+      {% if section.config.hover_image_url %}<img class="section-image section-image-hover" src="{{ section.config.hover_image_url }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+      {% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}
+    </figure>
+  {% endif %}
+{% elif section.type == 'services' or section.section_type == 'services' %}
+  <div class="dynamic-cards">
+    {% for item in services %}
+      <article class="component-card" data-component-card>
+        {% if item.card_visual == 'icon' %}{% if item.icon_image %}<img class="dynamic-card-icon" src="{{ item.icon_image.url }}" alt="" aria-hidden="true" loading="lazy">{% else %}<span class="card-icon" aria-hidden="true">{{ item.icon|default:site_icons.service_fallback }}</span>{% endif %}{% elif item.cover_image %}<div class="dynamic-card-media"><img class="dynamic-card-image" src="{{ item.cover_image.url }}" alt="{{ item.title }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% elif item.icon_image %}<img class="dynamic-card-icon" src="{{ item.icon_image.url }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+        <h3>{{ item.title }}</h3><p>{{ item.short_description }}</p><a href="/contact/">Explore service</a>
+      </article>
+    {% empty %}<p>No published services are available.</p>{% endfor %}
+  </div>
+{% elif section.type == 'products' or section.section_type == 'products' %}
+  <div class="dynamic-cards">
+    {% for item in products %}
+      <article class="component-card" data-component-card>
+        {% if item.card_visual == 'icon' %}{% if item.icon_image %}<img class="dynamic-card-icon" src="{{ item.icon_image.url }}" alt="" aria-hidden="true" loading="lazy">{% elif item.logo %}<img class="dynamic-card-icon" src="{{ item.logo.url }}" alt="" aria-hidden="true" loading="lazy">{% elif item.cover_image %}<img class="dynamic-card-image" src="{{ item.cover_image.url }}" alt="{{ item.name }}" loading="lazy">{% endif %}{% elif item.cover_image %}<div class="dynamic-card-media"><img class="dynamic-card-image" src="{{ item.cover_image.url }}" alt="{{ item.name }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% elif item.icon_image %}<img class="dynamic-card-icon" src="{{ item.icon_image.url }}" alt="" aria-hidden="true" loading="lazy">{% elif item.logo %}<img class="dynamic-card-icon" src="{{ item.logo.url }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+        <h3>{{ item.name }}</h3><p>{{ item.short_description }}</p><a href="/contact/">View product</a>
+      </article>
+    {% empty %}<p>No published projects are available.</p>{% endfor %}
+  </div>
+{% elif section.type == 'team' or section.section_type == 'team' %}
+  <div class="dynamic-cards">{% for item in team %}<article class="component-card" data-component-card>{% if item.profile_image %}<div class="dynamic-card-media"><img class="dynamic-card-image" src="{{ item.profile_image.url }}" alt="{{ item.name }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% endif %}<h3>{{ item.name }}</h3><p>{{ item.designation }}</p></article>{% empty %}<p>No team members are listed.</p>{% endfor %}</div>
+{% elif section.type == 'blog' or section.type == 'content' or section.section_type == 'blog' or section.section_type == 'content' %}
+  <div class="dynamic-cards">{% for item in articles %}<article class="component-card" data-component-card>{% if item.featured_image %}<div class="dynamic-card-media"><img class="dynamic-card-image" src="{{ item.featured_image.url }}" alt="{{ item.title }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% endif %}<h3>{{ item.title }}</h3><p>{{ item.excerpt }}</p><a href="{% url 'content_detail' slug=item.slug %}">Read article</a></article>{% empty %}<p>No articles are published.</p>{% endfor %}</div>
+{% elif section.type == 'statistics' or section.section_type == 'statistics' %}
+  <div class="dynamic-stats">{% for item in section.config.items %}<article class="stat-card component-card" data-component-card><strong>{{ item.value|default:item.title }}</strong><span>{{ item.label|default:item.description }}</span></article>{% endfor %}</div>
+{% elif section.type == 'technology' or section.type == 'clients' or section.type == 'features' or section.section_type == 'technology' or section.section_type == 'clients' or section.section_type == 'features' %}
+  <div class="dynamic-cards">
+    {% for item in section.config.items %}
+      <article class="component-card" data-component-card>
+        {% if item.image_url %}<div class="dynamic-card-media"><img class="dynamic-card-image" src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% endif %}
+        {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.url %}<a href="{{ item.url }}">Learn more</a>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% elif section.type == 'testimonials' or section.section_type == 'testimonials' %}
+  <div class="dynamic-cards">{% for item in section.config.items %}<blockquote class="component-card" data-component-card>{% if item.description %}<p>“{{ item.description }}”</p>{% endif %}<footer><strong>{{ item.title }}</strong>{% if item.label %}<span>{{ item.label }}</span>{% endif %}</footer></blockquote>{% endfor %}</div>
+{% elif section.type == 'faq' or section.section_type == 'faq' %}
+  <div class="dynamic-faq">{% for item in section.config.items %}<details data-component-card><summary>{{ item.title }}</summary><div>{{ item.description|linebreaks }}</div></details>{% endfor %}</div>
+{% elif section.type == 'pricing' or section.section_type == 'pricing' %}
+  <div class="dynamic-cards">{% for item in section.config.items %}<article class="component-card pricing-card" data-component-card><h3>{{ item.title }}</h3><strong>{{ item.value }}</strong><p>{{ item.description|linebreaks }}</p>{% if item.url %}<a class="btn btn-primary" href="{{ item.url }}">Choose plan</a>{% endif %}</article>{% endfor %}</div>
+{% elif section.type == 'gallery' or section.section_type == 'gallery' %}
+  <div class="component-gallery" data-component-carousel data-carousel-autoplay="{{ section.config.slider_autoplay|yesno:'true,false' }}" data-carousel-interval="{{ section.config.slider_interval }}" data-carousel-direction="{{ section.config.slider_direction }}" data-carousel-transition="{{ section.config.slider_transition_speed }}" aria-roledescription="carousel">
+    <div class="component-gallery-track">
+      {% for item in section.config.items %}<figure class="component-gallery-slide{% if forloop.first %} is-active{% endif %}" data-carousel-slide>{% if item.image_url %}<div class="dynamic-card-media"><img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">{% if section.config.overlay_opacity %}<span class="section-image-overlay" aria-hidden="true"></span>{% endif %}</div>{% endif %}{% if item.title or item.description %}<figcaption>{% if item.title %}<strong>{{ item.title }}</strong>{% endif %}{% if item.description %}<span>{{ item.description }}</span>{% endif %}</figcaption>{% endif %}</figure>{% endfor %}
+    </div>
+    {% if section.config.items|length > 1 %}<div class="component-gallery-controls"><button type="button" data-carousel-prev aria-label="Previous image">Previous</button><button type="button" data-carousel-next aria-label="Next image">Next</button><div data-carousel-dots></div></div>{% endif %}
+  </div>
+{% elif section.type == 'video' or section.section_type == 'video' %}
+  {% if section.config.video_url %}<div class="dynamic-video"><iframe src="{{ section.config.video_url }}" title="{{ section.heading|default:'Video' }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>{% endif %}
+{% elif section.type == 'cta' or section.section_type == 'cta' %}
+  <div class="dynamic-cta-content">{% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}{% if section.subtitle %}<p class="section-subtitle">{{ section.subtitle }}</p>{% endif %}{% if section.description %}<div>{{ section.description|linebreaks }}</div>{% endif %}{% if section.config.button_visible and section.config.button_text and section.config.button_url %}<a class="btn btn-primary" href="{{ section.config.button_url }}">{{ section.config.button_text }}</a>{% endif %}</div>
+{% elif section.type == 'contact' or section.section_type == 'contact' %}
+  {% if site %}<div class="contact-details">{% if site.contact_email %}<div class="contact-detail"><strong>Email</strong><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></div>{% endif %}{% if site.phone_number %}<div class="contact-detail"><strong>Phone</strong><a href="tel:{{ site.phone_number }}">{{ site.phone_number }}</a></div>{% endif %}{% if site.office_address %}<div class="contact-detail"><strong>Office</strong><p>{{ site.office_address }}</p></div>{% endif %}</div>{% endif %}
+  {% if contact_form %}<form class="contact-form" method="post" action="{{ request.path }}">{% csrf_token %}{{ contact_form.as_p }}<button class="btn btn-primary" type="submit">Send inquiry</button></form><p>Submissions are stored for review; no email is sent.</p>{% endif %}
+{% elif section.type == 'timeline' or section.section_type == 'timeline' %}
+  <div class="timeline-grid">{% for item in section.config.items %}<article class="timeline-card component-card" data-component-card>{% if item.label %}<span class="timeline-year">{{ item.label }}</span>{% endif %}<h3>{{ item.title }}</h3><p>{{ item.description }}</p></article>{% endfor %}</div>
+{% elif section.type == 'spacer' or section.section_type == 'spacer' %}
+  <div aria-hidden="true" class="section-spacer"></div>
+{% elif section.type == 'divider' or section.section_type == 'divider' %}
+  <hr>
+{% endif %}
+{% if section.config.button_visible and section.config.button_text and section.config.button_url and section.type != 'hero' and section.type != 'cta' %}
+  <a class="btn btn-primary" href="{{ section.config.button_url }}">{{ section.config.button_text }}</a>
+{% endif %}

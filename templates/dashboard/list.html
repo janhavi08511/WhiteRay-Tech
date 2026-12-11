@@ -1,0 +1,43 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{{ module_label|default:module|title }} Manager{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="breadcrumb">Dashboard / {{ module_label|default:module|title }}</p><h1>{{ module_label|default:module|title }} Manager</h1></div><a class="btn primary" href="{% url 'dashboard_create' module=module %}">Add new</a></div>
+<section class="panel">
+<form class="search-bar" method="get"><input name="q" value="{{ search }}" placeholder="Search..."><button class="btn" type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Status / Active</th><th>Updated</th><th>Actions</th></tr></thead><tbody>
+{% for row in rows %}
+<tr>
+  <td><strong>{{ row.label }}</strong></td>
+  <td>{{ row.status }}</td>
+  <td>{{ row.updated|date:"M d, Y"|default:"-" }}</td>
+  <td class="table-actions">
+    {% if row.draft %}
+      <a href="{% url 'dashboard_managed_draft_edit' module=module draft_id=row.draft.pk %}">Edit draft</a>
+      <a href="{% url 'dashboard_managed_draft_preview' module=module draft_id=row.draft.pk %}" target="_blank" rel="noopener">Preview</a>
+      {% if row.object %}<a href="{% url 'dashboard_managed_history' module=module pk=row.object.pk %}">History</a>{% endif %}
+      {% if row.object and not row.draft.is_deleted %}
+        <button class="link-danger" data-delete-url="{% url 'dashboard_delete' module=module pk=row.object.pk %}" type="button">Stage removal</button>
+      {% elif not row.object and module != 'home' and module != 'settings' and module != 'seo' %}
+        <form method="post" action="{% url 'dashboard_managed_draft_delete' module=module draft_id=row.draft.pk %}" class="inline-form" data-confirm="Discard this unpublished draft? This cannot be undone.">{% csrf_token %}<button class="link-danger" type="submit">Delete draft</button></form>
+      {% endif %}
+      <form method="post" action="{% url 'dashboard_managed_draft_publish' module=module draft_id=row.draft.pk %}" class="inline-form" data-confirm="{% if row.draft.is_deleted %}Publish this removal? The item will no longer be publicly visible.{% else %}Publish this draft to the public website?{% endif %}">{% csrf_token %}<button class="link-button" type="submit">{% if row.draft.is_deleted %}Publish removal{% else %}Publish{% endif %}</button></form>
+    {% elif row.object %}
+      <a href="{% url 'dashboard_edit' module=module pk=row.object.pk %}">Edit</a>
+      {% if row.history %}<a href="{% url 'dashboard_managed_history' module=module pk=row.object.pk %}">History</a>{% endif %}
+      {% if row.is_published and module == 'services' or row.is_published and module == 'products' or row.is_published and module == 'team' or row.is_published and module == 'content' or row.is_published and module == 'about' or row.is_published and module == 'home_slides' or row.is_published and module == 'navigation' %}
+        <form method="post" action="{% url 'dashboard_managed_unpublish' module=module pk=row.object.pk %}" class="inline-form" data-confirm="Unpublish this content? It will disappear from the public website.">{% csrf_token %}<button class="link-button" type="submit">Unpublish</button></form>
+      {% endif %}
+      {% if module == 'services' or module == 'products' or module == 'team' or module == 'content' or module == 'about' or module == 'home_slides' or module == 'navigation' %}
+        <button class="link-danger" data-delete-url="{% url 'dashboard_delete' module=module pk=row.object.pk %}" type="button">Stage removal</button>
+      {% else %}
+        <button class="link-danger" data-delete-url="{% url 'dashboard_delete' module=module pk=row.object.pk %}" type="button">Delete</button>
+      {% endif %}
+    {% endif %}
+  </td>
+</tr>
+{% empty %}<tr><td colspan="4" class="empty">No records found.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page.has_other_pages %}<div class="pagination">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ search }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ search }}">Next</a>{% endif %}</div>{% endif %}
+</section>
+<dialog id="confirm-dialog"><form method="post" id="confirm-form">{% csrf_token %}<h2>Remove this record?</h2><p>For published CMS content, this creates a draft removal. The live item remains visible until you publish it.</p><div class="dialog-actions"><button type="button" id="cancel-delete" class="btn">Cancel</button><button type="submit" class="btn danger">Continue</button></div></form></dialog>
+{% endblock %}

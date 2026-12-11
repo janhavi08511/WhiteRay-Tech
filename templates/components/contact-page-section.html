@@ -1,0 +1,158 @@
+<section
+  class="contact-section{% if section.config.hide_desktop %} hide-desktop{% endif %}{% if section.config.hide_tablet %} hide-tablet{% endif %}{% if section.config.hide_mobile %} hide-mobile{% endif %}"
+  aria-label="Contact information and inquiry form"
+  {% if section.config.animation != 'none' %}data-animate="{{ section.config.animation }}"{% endif %}
+  data-animation-duration="{{ section.config.animation_duration }}"
+  data-animation-delay="{{ section.config.animation_delay }}"
+  data-stagger="{{ section.config.stagger }}"
+  style="{% if section.config.padding_top != None %}--section-pad-top:{{ section.config.padding_top }}px;{% endif %}{% if section.config.padding_bottom != None %}--section-pad-bottom:{{ section.config.padding_bottom }}px;{% endif %}{% if section.config.background and section.config.background != '#ffffff' %}background-color:{{ section.config.background }};{% endif %}{% if section.config.text_color and section.config.text_color != '#172033' %}color:{{ section.config.text_color }};{% endif %}"
+>
+  {% if section.config.background_image_url %}
+    <img class="dynamic-section-background{% if section.config.overlay_opacity %} has-overlay{% endif %}" src="{{ section.config.background_image_url }}" alt="" aria-hidden="true" loading="lazy">
+    {% if section.config.overlay_opacity %}<span class="dynamic-section-overlay" aria-hidden="true"></span>{% endif %}
+  {% endif %}
+  <div class="container contact-layout">
+    <aside class="contact-info-card">
+      <header class="contact-card-heading">
+        <h2>{{ site.contact_information_heading }}</h2>
+        {% if section.description and section.description != site.office_address %}
+          <p>{{ section.description }}</p>
+        {% endif %}
+      </header>
+
+      <div class="contact-method-list">
+        {% if site.phone_number %}
+          <div class="contact-method">
+            <span class="contact-method-icon contact-method-icon--phone" aria-hidden="true">{{ site_icons.phone }}</span>
+            <div>
+              <h3>{{ site.contact_phone_label }}</h3>
+              <a href="tel:{{ site.phone_number }}">{{ site.phone_number }}</a>
+            </div>
+          </div>
+        {% endif %}
+        {% if site.contact_email %}
+          <div class="contact-method">
+            <span class="contact-method-icon contact-method-icon--email" aria-hidden="true">{{ site_icons.email }}</span>
+            <div>
+              <h3>{{ site.contact_email_label }}</h3>
+              <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>
+            </div>
+          </div>
+        {% endif %}
+        {% if site.office_address %}
+          <div class="contact-method">
+            <span class="contact-method-icon contact-method-icon--location" aria-hidden="true">{{ site_icons.location }}</span>
+            <div>
+              <h3>{{ site.contact_location_label }}</h3>
+              <p>{{ site.office_address|linebreaksbr }}</p>
+            </div>
+          </div>
+        {% endif %}
+        {% if site.contact_hours_details %}
+          <div class="contact-method">
+            <span class="contact-method-icon contact-method-icon--hours" aria-hidden="true">{{ site_icons.hours }}</span>
+            <div>
+              <h3>{{ site.contact_hours_label }}</h3>
+              <p>{{ site.contact_hours_details|linebreaksbr }}</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if site.contact_map_visible %}
+        {% if site.contact_map_embed_url or site.office_address %}
+          <div class="contact-map">
+            <div class="contact-map-fallback" aria-hidden="true">
+              <span class="contact-map-fallback__pin">{{ site_icons.map_pin }}</span>
+              <span>{{ site.office_address }}</span>
+            </div>
+            <iframe
+              src="{% if site.contact_map_embed_url %}{{ site.contact_map_embed_url }}{% else %}https://maps.google.com/maps?q={{ site.office_address|urlencode }}&amp;output=embed{% endif %}"
+              title="Map showing our office location"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+            {% if site.office_address %}
+              <a
+                class="contact-map-link"
+                href="https://maps.google.com/?q={{ site.office_address|urlencode }}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Open in Maps <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </aside>
+
+    <section class="contact-form-card" aria-labelledby="contact-form-title">
+      <h2 id="contact-form-title">{{ site.contact_message_heading }}</h2>
+      {% if contact_submitted %}
+        <p class="contact-form-success" role="status">Your inquiry was saved for follow-up. No email was sent.</p>
+      {% endif %}
+      {% if contact_form %}
+        <form class="contact-form" method="post" action="{% if contact_form_action %}{{ contact_form_action }}{% else %}{{ page.url_path }}{% endif %}">
+          {% csrf_token %}
+          <input type="hidden" name="contact_form" value="1">
+          <div class="contact-form-grid">
+            <div class="contact-field">
+              <label for="{{ contact_form.name.id_for_label }}">{{ contact_form.name.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.name }}
+              {{ contact_form.name.errors }}
+            </div>
+            <div class="contact-field">
+              <label for="{{ contact_form.email.id_for_label }}">{{ contact_form.email.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.email }}
+              {{ contact_form.email.errors }}
+            </div>
+            <div class="contact-field">
+              <label for="{{ contact_form.phone.id_for_label }}">{{ contact_form.phone.label }}</label>
+              {{ contact_form.phone }}
+              {{ contact_form.phone.errors }}
+            </div>
+            <div class="contact-field">
+              <label for="{{ contact_form.company.id_for_label }}">{{ contact_form.company.label }}</label>
+              {{ contact_form.company }}
+              {{ contact_form.company.errors }}
+            </div>
+            <div class="contact-field contact-field--wide">
+              <label for="{{ contact_form.service_interest.id_for_label }}">{{ contact_form.service_interest.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.service_interest }}
+              <datalist id="contact-service-suggestions">
+                {% for suggestion in contact_form.service_suggestions %}<option value="{{ suggestion }}">{% endfor %}
+                <option value="Other">
+              </datalist>
+              {{ contact_form.service_interest.errors }}
+            </div>
+            <div class="contact-field contact-field--wide">
+              <label for="{{ contact_form.message.id_for_label }}">{{ contact_form.message.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.message }}
+              {{ contact_form.message.errors }}
+            </div>
+            <div class="contact-field contact-field--wide">
+              <span class="contact-field-label">{{ site.contact_captcha_label }} <span aria-hidden="true">*</span></span>
+              <div class="contact-captcha">
+                <span class="contact-captcha-question" aria-label="Solve {{ captcha_question }} for verification">{{ captcha_question }} = ?</span>
+                <a href="{% if contact_captcha_refresh_url %}{{ contact_captcha_refresh_url }}{% else %}{{ page.url_path }}?refresh_captcha=1{% endif %}">Refresh</a>
+              </div>
+              <label class="visually-hidden" for="{{ contact_form.captcha_answer.id_for_label }}">{{ site.contact_captcha_label }}</label>
+              {{ contact_form.captcha_answer }}
+              {{ contact_form.captcha_answer.errors }}
+            </div>
+            <div class="contact-consent contact-field--wide">
+              {{ contact_form.consent }}
+              <label for="{{ contact_form.consent.id_for_label }}">{{ contact_form.consent.label }}</label>
+              {{ contact_form.consent.errors }}
+            </div>
+            <div class="contact-field contact-field--wide">
+              <button class="contact-submit" type="submit">
+                {{ site.contact_submit_button_text }} <span aria-hidden="true">{{ site_icons.send }}</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      {% endif %}
+    </section>
+  </div>
+</section>

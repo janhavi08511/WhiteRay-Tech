@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-appearance="{{ theme_appearance|default:'light' }}" data-pattern="{{ theme_pattern|default:'network' }}" data-animations="{{ theme_animations_enabled|yesno:'true,false' }}" data-gradients="{{ theme_gradients_enabled|yesno:'true,false' }}" data-hover="{{ theme_hover_enabled|yesno:'true,false' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_meta.title|default:brand_name|default:'WhiteRay Technologies' }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ page_meta.description|default:site_description }}{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}{{ page_meta.title|default:brand_name|default:'WhiteRay Technologies' }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ page_meta.description|default:site_description }}{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% if site and site.favicon %}<link rel="icon" href="{{ site.favicon.url }}">{% endif %}
+  {% if seo_settings and seo_settings.og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ seo_settings.og_image.url }}">{% endif %}
+  {% if page_meta.keywords %}<meta name="keywords" content="{{ page_meta.keywords }}">{% endif %}
+  {% if theme_preview or managed_draft_preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/public.css' %}?v=live-ui-alignment-1">
+  <link rel="stylesheet" href="{% static 'css/public-components.css' %}">
+  <style>:root{
+    --logo-width:{{ logo_width }}px;
+    --logo-height:{{ logo_height }}px;
+    {% for name, value in theme_css_variables.items %}--{{ name }}:{{ value }};
+    {% endfor %}
+  }</style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body id="top" data-home-page="{% if request.resolver_match.url_name == 'home' %}true{% else %}false{% endif %}"{% if page and page.page_type == 'contact' %} class="contact-page-body"{% elif request.resolver_match.url_name == 'service_list' %} class="service-list-page"{% elif request.resolver_match.url_name == 'product_list' %} class="product-list-page"{% endif %}>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {% if theme_preview %}
+    <aside class="theme-preview-banner" role="status">
+      <span>Private theme preview — only visible to the configured administrator.</span>
+      <form method="post" action="{% url 'theme_preview_exit' %}">{% csrf_token %}<button type="submit">Exit preview</button></form>
+    </aside>
+  {% endif %}
+  {% if managed_draft_preview %}
+    <aside class="theme-preview-banner" role="status">
+      <span>Private draft preview — this content is not published.</span>
+      <a href="{% url 'dashboard_managed_draft_edit' module=managed_draft.module draft_id=managed_draft.pk %}">Return to draft</a>
+    </aside>
+  {% endif %}
+  {% include 'components/header.html' %}
+  <main id="main-content">
+    {% for message in messages %}<div class="public-message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  {% include 'components/footer.html' %}
+  <script src="{% static 'js/public.js' %}?v=home-section-navigation-1" defer></script>
+</body>
+</html>

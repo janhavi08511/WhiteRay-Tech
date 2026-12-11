@@ -1,0 +1,375 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Visual Studio - {{ page.title }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="breadcrumb">Dashboard / Visual Website Studio</p><h1>{{ page.title }}</h1><p id="save-status" role="status">All changes saved</p></div>
+  <div class="studio-actions">
+    <button class="btn" type="button" data-device="desktop">Desktop</button>
+    <button class="btn" type="button" data-device="tablet">Tablet</button>
+    <button class="btn" type="button" data-device="mobile">Mobile</button>
+    <button class="btn primary" id="save-draft" type="button">Save draft</button>
+    <form method="post" action="{% url 'page_manager_publish' pk=page.pk %}">{% csrf_token %}<button class="btn success" type="submit">Publish</button></form>
+  </div>
+</div>
+{% if revisions %}
+<form class="revision-restore" id="revision-restore-form" method="post" action="{% url 'page_revision_restore' pk=page.pk revision_pk=revisions.0.pk %}">
+  {% csrf_token %}
+  <label for="revision-choice">Restore previous draft</label>
+  <select id="revision-choice">
+    {% for revision in revisions %}
+      <option value="{{ revision.pk }}" data-restore-url="{% url 'page_revision_restore' pk=page.pk revision_pk=revision.pk %}">{{ revision.created_at|date:'Y-m-d H:i' }} — {{ revision.note|default:'Saved revision' }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn" type="submit">Restore selected revision</button>
+  <small>Restoring changes the draft only. The published page remains unchanged until you publish.</small>
+</form>
+{% endif %}
+<div class="studio-layout">
+  <aside class="studio-panel">
+    <h2>Page structure</h2>
+    <ol id="section-list" class="section-list" aria-label="Page sections"></ol>
+    <h2>Components</h2>
+    <div class="component-list">
+      <button type="button" class="component" data-type="hero">Hero</button>
+      <button type="button" class="component" data-type="heading">Heading</button>
+      <button type="button" class="component" data-type="text">Text</button>
+      <button type="button" class="component" data-type="image">Image</button>
+      <button type="button" class="component" data-type="image_text">Image + text</button>
+      <button type="button" class="component" data-type="services">Services grid</button>
+      <button type="button" class="component" data-type="products">Products grid</button>
+      <button type="button" class="component" data-type="team">Team grid</button>
+      <button type="button" class="component" data-type="statistics">Statistics</button>
+      <button type="button" class="component" data-type="technology">Technology stack</button>
+      <button type="button" class="component" data-type="clients">Client logos</button>
+      <button type="button" class="component" data-type="testimonials">Testimonials</button>
+      <button type="button" class="component" data-type="cta">CTA</button>
+      <button type="button" class="component" data-type="faq">FAQ</button>
+      <button type="button" class="component" data-type="pricing">Pricing</button>
+      <button type="button" class="component" data-type="gallery">Gallery</button>
+      <button type="button" class="component" data-type="video">Video</button>
+      <button type="button" class="component" data-type="contact">Contact</button>
+      <button type="button" class="component" data-type="blog">Blog listing</button>
+      <button type="button" class="component" data-type="content">Content listing</button>
+      <button type="button" class="component" data-type="timeline">Timeline</button>
+      <button type="button" class="component" data-type="features">Features</button>
+      <button type="button" class="component" data-type="spacer">Spacer</button>
+      <button type="button" class="component" data-type="divider">Divider</button>
+    </div>
+  </aside>
+  <main class="studio-preview-wrap">
+    <iframe id="site-preview" title="Live page preview" src="{% url 'page_manager_preview' pk=page.pk %}" loading="lazy"></iframe>
+  </main>
+  <aside class="studio-panel">
+    <h2>Selected section</h2>
+    <label>Heading<input id="section-heading"></label>
+    <label>Subtitle<textarea id="section-subtitle" rows="2"></textarea></label>
+    <label>Text<textarea id="section-description" rows="5"></textarea></label>
+    <label>Image URL<input id="section-image" placeholder="/media/library/image.jpg"></label>
+    <button class="btn" type="button" data-media-picker-open data-target-selector="#section-image" data-alt-selector="#section-image-alt">Choose image</button>
+    <label>Image alternative text<input id="section-image-alt" maxlength="255"></label>
+    <label>Hover image URL<input id="section-hover-image" placeholder="/media/library/hover-image.jpg"></label>
+    <button class="btn" type="button" data-media-picker-open data-target-selector="#section-hover-image">Choose hover image</button>
+    <label>Background image URL<input id="section-background-image" placeholder="/media/library/background.jpg"></label>
+    <button class="btn" type="button" data-media-picker-open data-target-selector="#section-background-image">Choose background image</button>
+    <label>Video embed URL<input id="section-video-url" placeholder="https://www.youtube.com/embed/VIDEO_ID"></label>
+    <a href="{% url 'dashboard_list' module='media' %}" target="_blank" rel="noopener">Browse media library</a>
+    <label>Button label<input id="section-button-text"></label>
+    <label>Button URL<input id="section-button-url" placeholder="/contact/"></label>
+    <label class="check-row"><input id="section-button-visible" type="checkbox"> Show button</label>
+    <label>Layout<select id="section-layout"><option value="center">Centered</option><option value="left">Left aligned</option><option value="right">Right aligned</option><option value="split">Split</option><option value="wide">Wide</option><option value="grid">Grid</option></select></label>
+    <label>Text alignment<select id="section-alignment"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+    <label>Background color<input id="section-background" type="color" value="#ffffff"></label>
+    <label>Text color<input id="section-text-color" type="color" value="#172033"></label>
+    <label>Font size (px)<input id="section-font-size" type="number" min="12" max="72" value="18"></label>
+    <label>Font family<select id="section-font-family"><option value="system">System</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="verdana">Verdana</option><option value="monospace">Monospace</option></select></label>
+    <label class="check-row"><input id="section-bold" type="checkbox"> Bold</label>
+    <label class="check-row"><input id="section-italic" type="checkbox"> Italic</label>
+    <h3>Image treatment</h3>
+    <label>Image position<select id="section-image-position"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
+    <label>Image fit<select id="section-image-fit"><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+    <label>Image aspect ratio<select id="section-image-aspect"><option value="auto">Original</option><option value="16-9">16:9</option><option value="4-3">4:3</option><option value="3-2">3:2</option><option value="1-1">Square</option></select></label>
+    <label>Overlay color<input id="section-overlay-color" type="color" value="#071b3a"></label>
+    <label>Overlay opacity (%)<input id="section-overlay-opacity" type="number" min="0" max="90" value="0"></label>
+    <h3>Spacing and visibility</h3>
+    <label>Top spacing (px)<input id="section-padding-top" type="number" min="0" max="200" value="0"></label>
+    <label>Bottom spacing (px)<input id="section-padding-bottom" type="number" min="0" max="200" value="0"></label>
+    <label class="check-row"><input id="section-hide-desktop" type="checkbox"> Hide on desktop</label>
+    <label class="check-row"><input id="section-hide-tablet" type="checkbox"> Hide on tablet</label>
+    <label class="check-row"><input id="section-hide-mobile" type="checkbox"> Hide on mobile</label>
+    <h3>Animation and hover</h3>
+    <label>Animation<select id="section-animation"><option value="none">None</option><option value="fade">Fade</option><option value="fade-up">Fade up</option><option value="fade-down">Fade down</option><option value="zoom">Zoom</option><option value="slide">Slide</option></select></label>
+    <label>Animation duration (ms)<input id="section-animation-duration" type="number" min="100" max="3000" value="450"></label>
+    <label>Animation delay (ms)<input id="section-animation-delay" type="number" min="0" max="2000" value="0"></label>
+    <label>Stagger delay (ms)<input id="section-stagger" type="number" min="0" max="500" value="0"></label>
+    <label>Hover effect<select id="section-hover-effect"><option value="none">None</option><option value="lift">Lift</option><option value="zoom">Image zoom</option><option value="glow">Glow</option></select></label>
+    <label>Image zoom (%)<input id="section-image-zoom" type="number" min="100" max="125" value="105"></label>
+    <h3>Slider</h3>
+    <label class="check-row"><input id="section-slider-autoplay" type="checkbox"> Autoplay</label>
+    <label>Slide interval (ms)<input id="section-slider-interval" type="number" min="2000" max="15000" value="6000"></label>
+    <label>Transition speed (ms)<input id="section-slider-speed" type="number" min="100" max="2000" value="500"></label>
+    <label>Direction<select id="section-slider-direction"><option value="left">Left</option><option value="right">Right</option></select></label>
+    <label>Items (one per line: title | description | image URL | link URL | label | value)<textarea id="section-items" rows="6"></textarea></label>
+    <label>Item row for image<input id="section-item-image-row" type="number" min="1" value="1"></label>
+    <button class="btn" type="button" data-media-picker-open data-target-selector="#section-items" data-target-item-image>Choose image for item row</button>
+    <label class="check-row"><input id="section-enabled" type="checkbox"> Visible on page</label>
+    <div class="property-actions">
+      <button class="btn" type="button" id="duplicate-section">Duplicate</button>
+      <button class="btn danger" type="button" id="delete-section">Delete</button>
+    </div>
+  </aside>
+</div>
+<dialog id="section-delete-dialog">
+  <h2>Delete this section?</h2>
+  <p>This draft change will be autosaved.</p>
+  <div class="dialog-actions">
+    <button class="btn" type="button" id="cancel-section-delete">Cancel</button>
+    <button class="btn danger" type="button" id="confirm-section-delete">Delete section</button>
+  </div>
+</dialog>
+{% include 'dashboard/media/picker.html' %}
+<form hidden>{% csrf_token %}</form>
+{{ sections|json_script:"initial-sections" }}
+<script>
+(() => {
+  const allowedTypes = new Set([
+    'hero','heading','text','image','image_text','video','services','products','team',
+    'statistics','technology','clients','cta','testimonials','faq','pricing','gallery',
+    'contact','blog','content','timeline','features','spacer','divider'
+  ]);
+  const labels = Object.fromEntries([...document.querySelectorAll('.component')].map(button => [button.dataset.type, button.textContent]));
+  const sections = JSON.parse(document.getElementById('initial-sections').textContent).map(section => ({
+    type: section.type || section.section_type || 'text',
+    heading: section.heading || '',
+    subtitle: section.subtitle || '',
+    description: section.description || '',
+    enabled: section.enabled !== false,
+    config: section.config || {}
+  }));
+  let selectedIndex = sections.length ? 0 : -1;
+  let saveTimer;
+  let saving = false;
+  let saveAgain = false;
+  const status = document.getElementById('save-status');
+  const sectionList = document.getElementById('section-list');
+  const iframe = document.getElementById('site-preview');
+  const value = id => document.getElementById(id);
+  const fieldConfig = {
+    'section-image': 'image_url', 'section-image-alt': 'image_alt',
+    'section-hover-image': 'hover_image_url', 'section-background-image': 'background_image_url',
+    'section-video-url': 'video_url', 'section-button-text': 'button_text',
+    'section-button-url': 'button_url', 'section-layout': 'layout',
+    'section-alignment': 'alignment', 'section-background': 'background',
+    'section-text-color': 'text_color', 'section-font-size': 'font_size',
+    'section-font-family': 'font_family', 'section-image-position': 'image_position',
+    'section-image-fit': 'image_fit', 'section-image-aspect': 'image_aspect_ratio',
+    'section-overlay-color': 'overlay_color', 'section-overlay-opacity': 'overlay_opacity',
+    'section-padding-top': 'padding_top', 'section-padding-bottom': 'padding_bottom',
+    'section-animation': 'animation', 'section-animation-duration': 'animation_duration',
+    'section-animation-delay': 'animation_delay', 'section-stagger': 'stagger',
+    'section-hover-effect': 'hover_effect', 'section-image-zoom': 'image_zoom',
+    'section-slider-interval': 'slider_interval', 'section-slider-speed': 'slider_transition_speed',
+    'section-slider-direction': 'slider_direction'
+  };
+  const checkConfig = {
+    'section-bold': 'bold', 'section-italic': 'italic',
+    'section-button-visible': 'button_visible', 'section-hide-desktop': 'hide_desktop',
+    'section-hide-tablet': 'hide_tablet', 'section-hide-mobile': 'hide_mobile',
+    'section-slider-autoplay': 'slider_autoplay'
+  };
+  const revisionChoice = document.getElementById('revision-choice');
+  revisionChoice?.addEventListener('change', () => {
+    document.getElementById('revision-restore-form').action =
+      revisionChoice.selectedOptions[0].dataset.restoreUrl;
+  });
+
+  function selected() { return sections[selectedIndex]; }
+  function statusText(text, state) {
+    status.textContent = text;
+    status.dataset.state = state || '';
+  }
+  function renderList() {
+    sectionList.replaceChildren();
+    sections.forEach((section, index) => {
+      const item = document.createElement('li');
+      item.draggable = true;
+      item.dataset.index = index;
+      item.classList.toggle('active', index === selectedIndex);
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'section-select';
+      select.textContent = `${labels[section.type] || section.type}${section.enabled ? '' : ' (hidden)'}`;
+      select.addEventListener('click', () => { selectedIndex = index; loadFields(); renderList(); });
+      item.append(select);
+      item.addEventListener('dragstart', event => event.dataTransfer.setData('text/plain', String(index)));
+      item.addEventListener('dragover', event => event.preventDefault());
+      item.addEventListener('drop', event => {
+        event.preventDefault();
+        const from = Number(event.dataTransfer.getData('text/plain'));
+        const to = Number(item.dataset.index);
+        if (Number.isInteger(from) && from !== to) {
+          const moved = sections.splice(from, 1)[0];
+          sections.splice(to, 0, moved);
+          selectedIndex = to;
+          renderList();
+          loadFields();
+          scheduleSave();
+        }
+      });
+      sectionList.append(item);
+    });
+  }
+  function loadFields() {
+    const section = selected();
+    ['section-heading','section-subtitle','section-description','section-items',
+      ...Object.keys(fieldConfig), ...Object.keys(checkConfig), 'section-enabled'].forEach(id => value(id).disabled = !section);
+    value('duplicate-section').disabled = !section;
+    value('delete-section').disabled = !section;
+    if (!section) return;
+    const config = section.config;
+    value('section-heading').value = section.heading;
+    value('section-subtitle').value = section.subtitle;
+    value('section-description').value = section.description;
+    Object.entries(fieldConfig).forEach(([id, key]) => {
+      const defaults = {
+        image_alt: '', video_url: '', button_text: '', button_url: '', layout: 'center',
+        alignment: 'left', background: '#ffffff', text_color: '#172033', font_size: 18,
+        font_family: 'system', image_position: 'center', image_fit: 'cover',
+        image_aspect_ratio: 'auto', overlay_color: '#071b3a',
+        overlay_opacity: section.type === 'hero' && config.background_image_url ? 35 : 0,
+        padding_top: '', padding_bottom: '', animation: 'none', animation_duration: 450,
+        animation_delay: 0, stagger: 0, hover_effect: 'none', image_zoom: 105,
+        slider_interval: 6000, slider_transition_speed: 500, slider_direction: 'left'
+      };
+      value(id).value = config[key] === undefined ? defaults[key] : config[key];
+    });
+    Object.entries(checkConfig).forEach(([id, key]) => {
+      const defaultChecked = key === 'button_visible' || key === 'slider_autoplay';
+      value(id).checked = config[key] === undefined ? defaultChecked : config[key] === true;
+    });
+    value('section-items').value = config.items
+      ? config.items.map(item =>
+        [item.title || item.label || '', item.description || '', item.image_url || '', item.url || '', item.label || '', item.value || ''].join(' | ')
+      ).join('\n')
+      : (config.items_text || '');
+    value('section-enabled').checked = section.enabled;
+  }
+  function buildPayload() {
+    return {sections: sections.map(section => ({
+      type: section.type,
+      heading: section.heading,
+      subtitle: section.subtitle,
+      description: section.description,
+      enabled: section.enabled,
+      config: section.config
+    }))};
+  }
+  async function saveDraft() {
+    if (saving) { saveAgain = true; return; }
+    saving = true;
+    statusText('Saving…', 'saving');
+    try {
+      const response = await fetch('{% url "page_draft_save" pk=page.pk %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        },
+        body: JSON.stringify(buildPayload())
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save draft.');
+      statusText('Saved', 'saved');
+      iframe.src = iframe.src;
+      renderList();
+    } catch (error) {
+      statusText(error.message, 'error');
+    } finally {
+      saving = false;
+      if (saveAgain) { saveAgain = false; saveDraft(); }
+    }
+  }
+  function scheduleSave() {
+    statusText('Unsaved changes', 'unsaved');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraft, 650);
+  }
+  function bindInput(id, update) {
+    const field = value(id);
+    field.addEventListener('input', () => {
+      const section = selected();
+      if (!section) return;
+      update(section, field.value);
+      field.dataset.section = String(selectedIndex);
+      scheduleSave();
+    });
+    field.addEventListener('change', () => {
+      const section = selected();
+      if (!section) return;
+      update(section, field.value);
+      field.dataset.section = String(selectedIndex);
+      scheduleSave();
+    });
+  }
+  bindInput('section-heading', (s, v) => s.heading = v);
+  bindInput('section-subtitle', (s, v) => s.subtitle = v);
+  bindInput('section-description', (s, v) => s.description = v);
+  Object.entries(fieldConfig).forEach(([id, key]) => bindInput(id, (section, inputValue) => {
+    section.config[key] = inputValue;
+  }));
+  bindInput('section-items', (section, inputValue) => {
+    delete section.config.items;
+    section.config.items_text = inputValue;
+  });
+  Object.entries(checkConfig).forEach(([id, key]) => value(id).addEventListener('change', event => {
+    if (!selected()) return;
+    selected().config[key] = event.target.checked;
+    scheduleSave();
+  }));
+  value('section-enabled').addEventListener('change', event => {
+    if (selected()) { selected().enabled = event.target.checked; renderList(); scheduleSave(); }
+  });
+  document.querySelectorAll('.component').forEach(button => button.addEventListener('click', () => {
+    if (!allowedTypes.has(button.dataset.type)) return;
+    sections.push({type: button.dataset.type, heading: button.textContent, subtitle: '', description: '', enabled: true, config: {}});
+    selectedIndex = sections.length - 1;
+    renderList(); loadFields(); scheduleSave();
+  }));
+  const deleteDialog = document.getElementById('section-delete-dialog');
+  value('delete-section').addEventListener('click', () => {
+    if (selected()) deleteDialog.showModal();
+  });
+  value('cancel-section-delete').addEventListener('click', () => deleteDialog.close());
+  value('confirm-section-delete').addEventListener('click', () => {
+    if (selectedIndex < 0) return;
+    sections.splice(selectedIndex, 1);
+    selectedIndex = sections.length ? Math.min(selectedIndex, sections.length - 1) : -1;
+    deleteDialog.close();
+    renderList(); loadFields(); scheduleSave();
+  });
+  value('duplicate-section').addEventListener('click', () => {
+    if (!selected()) return;
+    sections.splice(selectedIndex + 1, 0, JSON.parse(JSON.stringify(selected())));
+    selectedIndex += 1;
+    renderList(); loadFields(); scheduleSave();
+  });
+  value('save-draft').addEventListener('click', () => { clearTimeout(saveTimer); saveDraft(); });
+  document.querySelectorAll('[data-device]').forEach(button => button.addEventListener('click', () => {
+    iframe.dataset.device = button.dataset.device;
+  }));
+  renderList();
+  loadFields();
+})();
+</script>
+<style>
+.studio-actions{display:flex;gap:6px;flex-wrap:wrap}.studio-layout{display:grid;grid-template-columns:230px minmax(320px,1fr) 270px;gap:12px;min-height:75vh}
+.revision-restore{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:10px}.revision-restore label{font-weight:600}.revision-restore select{max-width:360px;padding:7px}.revision-restore small{flex-basis:100%;color:#52627a}
+.studio-panel,.studio-preview-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}
+.studio-panel{overflow:auto}.studio-panel label{display:grid;gap:5px;margin:10px 0;font-size:.88rem}.studio-panel input,.studio-panel textarea,.studio-panel select{width:100%;padding:.55rem;border:1px solid #d8e0ec;border-radius:7px}.studio-panel .check-row{display:flex;align-items:center}.studio-panel .check-row input{width:auto}
+.section-list{padding-left:22px;display:grid;gap:5px}.section-list li{padding:3px;border:1px solid #e2e8f0;border-radius:7px;cursor:grab}.section-list li.active{border-color:#2563eb;background:#eff6ff}.section-select{border:0;background:transparent;text-align:left;width:100%;cursor:pointer;padding:7px}
+.component-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}.component{padding:7px 4px;border:1px solid #d8e0ec;border-radius:6px;background:#fff;cursor:pointer;font-size:.78rem}
+.studio-preview-wrap{padding:0;overflow:auto;background:#e2e8f0;display:flex;justify-content:center}#site-preview{width:100%;height:78vh;border:0;background:white;transition:width .15s}#site-preview[data-device="tablet"]{width:768px;max-width:100%}#site-preview[data-device="mobile"]{width:390px;max-width:100%}
+#save-status[data-state="error"]{color:#b91c1c}#save-status[data-state="saved"]{color:#15803d}#save-status[data-state="unsaved"]{color:#b45309}
+.btn.success{color:#fff;background:#15803d;border-color:#15803d}.property-actions{display:flex;justify-content:space-between}
+@media(max-width:1100px){.studio-layout{grid-template-columns:1fr}.studio-preview-wrap{order:1}.studio-panel{order:2}#site-preview{height:65vh}}
+</style>
+{% endblock %}

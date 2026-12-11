@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ service.seo_title|default:service.title }} | {{ brand_name }}{% endblock %}
+{% block description %}{{ service.seo_description|default:service.short_description }}{% endblock %}
+{% block og_title %}{{ service.seo_title|default:service.title }}{% endblock %}
+{% block og_description %}{{ service.seo_description|default:service.short_description }}{% endblock %}
+{% block content %}
+{% include 'components/breadcrumbs.html' with parent_label='Services' parent_url='/services/' current_label=service.title %}
+<article class="detail">
+  <div class="service-detail__icon" aria-hidden="true">{% include 'components/service-icon.html' with service=service %}</div>
+  <p class="eyebrow">Service</p>
+  <h1>{{ service.title }}</h1>
+  <p class="lead">{{ service.short_description }}</p>
+  {% if service.cover_image %}<img src="{{ service.cover_image.url }}" alt="{{ service.title }}" loading="eager">{% endif %}
+  <div class="rich-text">{{ service.description|linebreaks }}</div>
+  {% if service.features %}
+    <section class="detail-section"><h2>Features</h2><ul class="detail-list">{% for feature in service.features %}<li>{{ feature }}</li>{% endfor %}</ul></section>
+  {% endif %}
+  {% if service_benefits %}
+    <section class="detail-section">
+      <h2>Benefits</h2>
+      <div class="service-benefits-grid">
+        {% for benefit in service_benefits %}
+          <article class="service-benefit-card">
+            {% if benefit.title %}
+              <h3>{{ benefit.title }}</h3>
+              {% if benefit.description %}<p>{{ benefit.description }}</p>{% endif %}
+            {% else %}
+              <p>{{ benefit }}</p>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+  {% if service.technologies %}
+    <section class="detail-section"><h2>Technologies</h2><ul class="tag-list">{% for technology in service.technologies %}<li>{{ technology }}</li>{% endfor %}</ul></section>
+  {% endif %}
+</article>
+<section class="section"><div class="cta-panel"><h2>Discuss this service</h2><a class="btn btn-primary" href="/contact/">Contact us <span aria-hidden="true">{{ site_icons.external_link }}</span></a></div></section>
+{% endblock %}

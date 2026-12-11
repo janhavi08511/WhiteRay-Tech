@@ -1,0 +1,28 @@
+<section class="process-showcase" aria-labelledby="process-showcase-title">
+  <div class="container">
+    <header class="process-showcase__heading">
+      <p class="process-showcase__eyebrow">
+        <span aria-hidden="true">{{ site_icons.process_heading }}</span>
+        {{ site.services_process_eyebrow|default:'OUR PROCESS' }}
+      </p>
+      <h2 id="process-showcase-title">{{ site.services_process_heading|default:'Proven Development Process' }}</h2>
+      {% if site.services_process_description %}<p>{{ site.services_process_description }}</p>{% endif %}
+    </header>
+    <ol class="process-showcase__list">
+      {% for step in process_steps|slice:':5' %}
+        <li class="process-showcase__card">
+          <span class="process-showcase__icon" aria-hidden="true">
+            {% if forloop.counter == 1 %}{% if animated_icons.process_step_1 %}<img src="{{ animated_icons.process_step_1.file.url }}" alt="">{% else %}{{ step.data.icon|default:site_icons.process_one }}{% endif %}
+            {% elif forloop.counter == 2 %}{% if animated_icons.process_step_2 %}<img src="{{ animated_icons.process_step_2.file.url }}" alt="">{% else %}{{ step.data.icon|default:site_icons.process_two }}{% endif %}
+            {% elif forloop.counter == 3 %}{% if animated_icons.process_step_3 %}<img src="{{ animated_icons.process_step_3.file.url }}" alt="">{% else %}{{ step.data.icon|default:site_icons.process_three }}{% endif %}
+            {% elif forloop.counter == 4 %}{% if animated_icons.process_step_4 %}<img src="{{ animated_icons.process_step_4.file.url }}" alt="">{% else %}{{ step.data.icon|default:site_icons.process_four }}{% endif %}
+            {% else %}{% if animated_icons.process_step_5 %}<img src="{{ animated_icons.process_step_5.file.url }}" alt="">{% else %}{{ step.data.icon|default:site_icons.process_five }}{% endif %}{% endif %}
+          </span>
+          <span class="process-showcase__number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.content }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
