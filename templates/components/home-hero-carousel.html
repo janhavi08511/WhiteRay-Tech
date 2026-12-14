@@ -9,8 +9,8 @@
           {% if forloop.first %}<h1>{{ slide.heading }}</h1>{% else %}<h2>{{ slide.heading }}</h2>{% endif %}
           {% if slide.description %}<p class="home-carousel-description">{{ slide.description }}</p>{% endif %}
           <div class="hero-actions">
-            {% if slide.primary_cta_text and slide.primary_cta_url %}<a class="btn btn-primary" href="{{ slide.primary_cta_url }}" {% if slide.primary_cta_url == '/services/' %}data-home-section="services"{% elif slide.primary_cta_url == '/products/' %}data-home-section="products"{% elif slide.primary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{{ slide.primary_cta_text }}</a>{% endif %}
-            {% if slide.secondary_cta_text and slide.secondary_cta_url %}<a class="btn btn-secondary" href="{{ slide.secondary_cta_url }}" style="--slide-secondary-cta-background: {{ slide.secondary_cta_background_color }}; --slide-secondary-cta-color: {{ slide.secondary_cta_text_color }};" {% if slide.secondary_cta_url == '/services/' %}data-home-section="services"{% elif slide.secondary_cta_url == '/products/' %}data-home-section="products"{% elif slide.secondary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{{ slide.secondary_cta_text }}</a>{% endif %}
+            {% if slide.primary_cta_text and slide.primary_cta_url %}<a class="btn btn-primary" href="{{ slide.primary_cta_url }}" {% if slide.primary_cta_url == '/services/' %}data-home-section="services"{% elif slide.primary_cta_url == '/products/' %}data-home-section="products"{% elif slide.primary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}>{{ slide.primary_cta_text }} <span aria-hidden="true">→</span></a>{% endif %}
+            {% if slide.secondary_cta_text and slide.secondary_cta_url %}<a class="btn btn-secondary" href="{{ slide.secondary_cta_url }}" style="--slide-secondary-cta-background: {{ slide.secondary_cta_background_color }}; --slide-secondary-cta-color: {{ slide.secondary_cta_text_color }};" {% if slide.secondary_cta_url == '/services/' %}data-home-section="services"{% elif slide.secondary_cta_url == '/products/' %}data-home-section="products"{% elif slide.secondary_cta_url == '/contact/' %}data-home-section="contact"{% endif %}><span aria-hidden="true">▷</span> {{ slide.secondary_cta_text }}</a>{% endif %}
           </div>
           {% if home.hero_slider_statistics or statistics or source_hero_stats %}
             <div class="home-carousel-statistics">
@@ -30,7 +30,7 @@
   {% if hero_slides|length > 1 %}
     <div class="home-carousel-controls">
       <button class="home-carousel-arrow home-carousel-previous" type="button" data-carousel-previous aria-label="Previous slide">{{ site_icons.carousel_previous }}</button>
-      <div class="home-carousel-dots" role="group" aria-label="Choose a slide">
+      <div class="home-carousel-dots" data-carousel-dots role="group" aria-label="Choose a slide">
         {% for slide in hero_slides %}<button type="button" data-carousel-go="{{ forloop.counter0 }}" aria-label="Show slide {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}
       </div>
       <button class="home-carousel-arrow home-carousel-next" type="button" data-carousel-next aria-label="Next slide">{{ site_icons.carousel_next }}</button>

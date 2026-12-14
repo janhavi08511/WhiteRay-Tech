@@ -444,5 +444,6 @@ class HomeHeroCarouselTests(TestCase):
                 self.assertContains(response, 'Pause slideshow')
                 self.assertContains(response, 'Projects completed')
                 self.assertContains(response, 'id="home-content"')
-                self.assertContains(response, '--slide-secondary-cta-background: #ffffff')
-                self.assertContains(response, '--slide-secondary-cta-color: #0f172a')
+                self.assertContains(response, '--slide-secondary-cta-background: #0b1730')
+                self.assertContains(response, '--slide-secondary-cta-color: #67e8f9')
+                self.assertContains(response, 'aria-hidden="true">→</span>')

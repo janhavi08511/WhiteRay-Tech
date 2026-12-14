@@ -296,7 +296,8 @@ def home(request):
             active=True,
         ).only(
             'heading', 'subtitle', 'description', 'image', 'primary_cta_text',
-            'primary_cta_url', 'secondary_cta_text', 'secondary_cta_url', 'order',
+            'primary_cta_url', 'secondary_cta_text', 'secondary_cta_url',
+            'secondary_cta_background_color', 'secondary_cta_text_color', 'order',
         ) if home_page else HomeHeroSlide.objects.none(),
         'services': Service.objects.filter(status='published').only('title', 'slug', 'short_description', 'cover_image', 'icon_image', 'icon', 'card_visual', 'features')[:6],
         'products': Product.objects.filter(status='published').only(

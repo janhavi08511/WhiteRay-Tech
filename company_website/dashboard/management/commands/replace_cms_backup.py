@@ -23,10 +23,16 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument('backup_file', help='Path to the JSON backup file.')
-        parser.add_argument(
+        import_mode = parser.add_mutually_exclusive_group()
+        import_mode.add_argument(
             '--replace-all',
             action='store_true',
             help='Clear existing database rows before importing the backup.',
+        )
+        import_mode.add_argument(
+            '--merge',
+            action='store_true',
+            help='Update matching content and preserve unrelated database rows.',
         )
         parser.add_argument(
             '--dry-run',
@@ -48,13 +54,14 @@ class Command(BaseCommand):
         if options['dry_run']:
             self.write_counts('Validated backup; no database rows changed.', planned_counts)
             return
-        if not options['replace_all']:
-            raise CommandError('This import replaces all database rows. Pass --replace-all to confirm.')
-        if connection.vendor != 'postgresql':
+        if not options['replace_all'] and not options['merge']:
+            raise CommandError('Choose --merge to preserve existing content or --replace-all to clear it.')
+        if options['replace_all'] and connection.vendor != 'postgresql':
             raise CommandError('The replacement import is restricted to the configured PostgreSQL database.')
 
         with transaction.atomic():
-            call_command('flush', database='default', interactive=False, verbosity=0)
+            if options['replace_all']:
+                call_command('flush', database='default', interactive=False, verbosity=0)
             author = get_user_model().objects.filter(
                 username=settings.CMS_ADMIN_USERNAME,
                 is_active=True,
@@ -65,9 +72,10 @@ class Command(BaseCommand):
                     'The configured administrator was not recreated after flush. '
                     'Check CMS_ADMIN_USERNAME and CMS_ADMIN_PASSWORD in .env.'
                 )
-            self.import_data(data, author)
+            self.import_data(data, author, merge=options['merge'])
 
-        self.write_counts('Database rows replaced from backup.', planned_counts)
+        heading = 'Database rows merged from backup.' if options['merge'] else 'Database rows replaced from backup.'
+        self.write_counts(heading, planned_counts)
 
     @classmethod
     def validate_backup(cls, data):
@@ -232,124 +240,181 @@ class Command(BaseCommand):
         }
 
     @staticmethod
-    def import_data(data, author):
+    def save_record(model, lookup, defaults, merge):
+        if not merge:
+            return model.objects.create(**lookup, **defaults)
+
+        instances = list(model.objects.filter(**lookup).order_by('pk'))
+        if not instances:
+            return model.objects.create(**lookup, **defaults)
+
+        for instance in instances:
+            for field, value in defaults.items():
+                setattr(instance, field, value)
+            instance.save()
+        return instances[0]
+
+    @classmethod
+    def import_data(cls, data, author, merge=False):
         hero = data['hero']
         first_slide = hero['slides'][0]
-        HomePage.objects.create(
-            hero_heading=hero['title'],
-            hero_subtitle=hero['subtitle'],
-            primary_cta_text=first_slide['cta1'],
-            primary_cta_url='/services/',
-            secondary_cta_text=first_slide['cta2'],
-            secondary_cta_url='/contact/',
-            introduction=hero['description'],
+        cls.save_record(
+            HomePage,
+            {},
+            {
+                'hero_heading': hero['title'],
+                'hero_subtitle': hero['subtitle'],
+                'primary_cta_text': first_slide['cta1'],
+                'primary_cta_url': '/services/',
+                'secondary_cta_text': first_slide['cta2'],
+                'secondary_cta_url': '/contact/',
+                'introduction': hero['description'],
+            },
+            merge,
         )
 
         branding = data['branding']
         contact = data['contact']
-        SiteSettings.objects.create(
-            company_name=branding['companyName'],
-            tagline=branding['logoText'],
-            contact_email=contact['email'],
-            phone_number=contact['phone'],
-            office_address=contact['address'],
-            website_description=hero['description'],
+        cls.save_record(
+            SiteSettings,
+            {},
+            {
+                'company_name': branding['companyName'],
+                'tagline': branding['logoText'],
+                'contact_email': contact['email'],
+                'phone_number': contact['phone'],
+                'office_address': contact['address'],
+                'website_description': hero['description'],
+            },
+            merge,
         )
 
         for order, item in enumerate(data['services']['items'], start=1):
-            Service.objects.create(
-                title=item['title'],
-                slug=slugify(item['title']),
-                short_description=item['description'],
-                description=item['description'],
-                icon=item['icon'],
-                features=item['features'],
-                order=order,
-                status='published',
-                featured=True,
+            slug = slugify(item['title'])
+            cls.save_record(
+                Service,
+                {'slug': slug},
+                {
+                    'title': item['title'],
+                    'short_description': item['description'],
+                    'description': item['description'],
+                    'icon': item['icon'],
+                    'features': item['features'],
+                    'order': order,
+                    'status': 'published',
+                    'featured': True,
+                },
+                merge,
             )
 
         for order, item in enumerate(data['projects']['items'], start=1):
-            Product.objects.create(
-                name=item['title'],
-                slug=slugify(item['title']),
-                short_description=item['description'],
-                description=item['description'],
-                features=item['tags'],
-                order=order,
-                status='published',
-                featured=True,
+            slug = slugify(item['title'])
+            cls.save_record(
+                Product,
+                {'slug': slug},
+                {
+                    'name': item['title'],
+                    'short_description': item['description'],
+                    'description': item['description'],
+                    'features': item['tags'],
+                    'order': order,
+                    'status': 'published',
+                    'featured': True,
+                },
+                merge,
             )
 
         for order, member in enumerate(data['team']['members'], start=1):
-            TeamMember.objects.create(
-                name=member['name'],
-                designation=member['position'],
-                biography=member['bio'],
-                linkedin_url=member['linkedin'],
-                email=member['email'],
-                order=order,
-                active=True,
+            cls.save_record(
+                TeamMember,
+                {'name': member['name'], 'designation': member['position']},
+                {
+                    'biography': member['bio'],
+                    'linkedin_url': member['linkedin'],
+                    'email': member['email'],
+                    'order': order,
+                    'active': True,
+                },
+                merge,
             )
 
-        AboutSection.objects.create(
-            title=hero['title'],
-            section_type='statistics',
-            content=hero['description'],
-            data={'items': hero['stats']},
-            order=1,
+        cls.save_record(
+            AboutSection,
+            {'title': hero['title'], 'section_type': 'statistics'},
+            {
+                'content': hero['description'],
+                'data': {'items': hero['stats']},
+                'order': 1,
+            },
+            merge,
         )
         for order, item in enumerate(data['timeline'], start=2):
-            AboutSection.objects.create(
-                title=item['title'],
-                section_type='history',
-                content=item['description'],
-                data={'year': item['year']},
-                order=order,
+            cls.save_record(
+                AboutSection,
+                {'title': item['title'], 'section_type': 'history'},
+                {
+                    'content': item['description'],
+                    'data': {'year': item['year']},
+                    'order': order,
+                },
+                merge,
             )
         for order, (title, items) in enumerate((
             ('Testimonials', data['testimonials']),
             ('Clients', data['clients']),
             ('Cloud partners', data['cloudPartners']),
         ), start=10):
-            AboutSection.objects.create(
-                title=title,
-                section_type='achievement',
-                content='',
-                data={'items': items},
-                order=order,
+            cls.save_record(
+                AboutSection,
+                {'title': title, 'section_type': 'achievement'},
+                {
+                    'content': '',
+                    'data': {'items': items},
+                    'order': order,
+                },
+                merge,
             )
 
-        Page.objects.create(
-            title='Imported source content',
-            slug=Command.source_backup_page_slug,
-            url_path='/source-content/',
-            page_type='custom',
-            status='draft',
-            navigation_visible=False,
-            indexable=False,
-            author=author,
-            published_config={'source_backup': data},
+        cls.save_record(
+            Page,
+            {'slug': cls.source_backup_page_slug},
+            {
+                'title': 'Imported source content',
+                'url_path': '/source-content/',
+                'page_type': 'custom',
+                'status': 'draft',
+                'navigation_visible': False,
+                'indexable': False,
+                'author': author,
+                'published_config': {'source_backup': data},
+            },
+            merge,
         )
-        contact_page = Page.objects.create(
-            title='Contact',
-            slug='contact',
-            url_path='/contact/',
-            description=contact['address'],
-            page_template='contact',
-            page_type='contact',
-            navigation_visible=False,
-            status='published',
-            author=author,
+        contact_page = cls.save_record(
+            Page,
+            {'slug': 'contact'},
+            {
+                'title': 'Contact',
+                'url_path': '/contact/',
+                'description': contact['address'],
+                'page_template': 'contact',
+                'page_type': 'contact',
+                'navigation_visible': False,
+                'status': 'published',
+                'author': author,
+            },
+            merge,
         )
-        PageSection.objects.create(
-            page=contact_page,
-            section_type='contact',
-            heading='Contact',
-            description=contact['address'],
-            config=contact,
-            order=0,
-            enabled=True,
+        cls.save_record(
+            PageSection,
+            {'page': contact_page, 'section_type': 'contact', 'order': 0},
+            {
+                'heading': 'Contact',
+                'description': contact['address'],
+                'config': contact,
+                'enabled': True,
+            },
+            merge,
         )
 
         for order, (label, url) in enumerate((
@@ -359,7 +424,12 @@ class Command(BaseCommand):
             ('Team', '/team/'),
             ('Contact', '/contact/'),
         ), start=1):
-            NavigationItem.objects.create(label=label, url=url, order=order, active=True)
+            cls.save_record(
+                NavigationItem,
+                {'url': url},
+                {'label': label, 'order': order, 'active': True},
+                merge,
+            )
 
     def write_counts(self, heading, counts):
         self.stdout.write(self.style.MIGRATE_HEADING(heading))

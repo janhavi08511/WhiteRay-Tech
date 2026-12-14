@@ -129,7 +129,6 @@ ALLOWED_HOSTS = list(dict.fromkeys(
 
 DEFAULT_CSRF_ORIGINS = [
     "https://whiteray-tech.onrender.com",
-    "https://white-ray-tech-bidk.vercel.app",
     "https://whiteraystech.in",
     "https://www.whiteraystech.in",
 ]

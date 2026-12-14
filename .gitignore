@@ -3,6 +3,7 @@
 !.env.example
 .vercel/
 staticfiles/
+database_backup/
 *.pem
 *.key
 .secrets/

@@ -80,16 +80,16 @@ class HomeHeroSlide(models.Model):
     secondary_cta_background_color = models.CharField(
         max_length=7,
         blank=True,
-        default='#ffffff',
+        default='#0b1730',
         validators=[HOME_SLIDE_COLOR_VALIDATOR],
-        help_text='Background color for the second button. Default: white (#FFFFFF).',
+        help_text='Background color for the second button. Default: dark navy (#0B1730).',
     )
     secondary_cta_text_color = models.CharField(
         max_length=7,
         blank=True,
-        default='#0f172a',
+        default='#67e8f9',
         validators=[HOME_SLIDE_COLOR_VALIDATOR],
-        help_text='Text color for the second button. Default: dark navy (#0F172A).',
+        help_text='Text color for the second button. Default: cyan (#67E8F9).',
     )
     order = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)

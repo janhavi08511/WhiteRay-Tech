@@ -4,6 +4,12 @@
   margin-inline: auto;
 }
 
+@media (max-width: 760px) {
+  .home-carousel-statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .skip-link {
   position: fixed;
   z-index: 100;
@@ -429,6 +435,19 @@ html[data-gradients="false"] .hero::before {
   pointer-events: auto;
 }
 
+.home-carousel-content {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--carousel-transition, 650ms) ease,
+    transform var(--carousel-transition, 650ms) ease;
+}
+
+.home-carousel-slide.is-active .home-carousel-content {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .home-carousel-image,
 .home-carousel-overlay {
   position: absolute;
@@ -439,6 +458,12 @@ html[data-gradients="false"] .hero::before {
 
 .home-carousel-image {
   object-fit: cover;
+  transform: scale(1.045);
+  transition: transform 8s ease;
+}
+
+.home-carousel-slide.is-active .home-carousel-image {
+  transform: scale(1);
 }
 
 .home-carousel-overlay {
@@ -510,8 +535,8 @@ html[data-gradients="false"] .hero::before {
 }
 
 .home-carousel .hero-actions .btn-secondary {
-  border-color: var(--slide-secondary-cta-background, #fff);
-  background: var(--slide-secondary-cta-background, #fff);
+  border-color: rgb(56 189 248 / 70%);
+  background: color-mix(in srgb, var(--slide-secondary-cta-background, #0b1730) 88%, transparent);
   color: var(--slide-secondary-cta-color, #0f172a);
 }
 
@@ -521,8 +546,8 @@ html[data-gradients="false"] .hero::before {
 
 .home-carousel-statistics {
   display: grid;
-  width: min(1000px, 100%);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(880px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   margin-top: clamp(1.15rem, 3vh, 2rem);
 }
@@ -610,7 +635,7 @@ html[data-gradients="false"] .hero::before {
 .home-carousel-dots button[aria-pressed="true"] {
   width: 40px;
   border-radius: 999px;
-  background: #fff;
+  background: linear-gradient(100deg, #22d3ee, #a855f7);
 }
 
 .home-carousel-pause {
@@ -620,7 +645,20 @@ html[data-gradients="false"] .hero::before {
   min-width: 112px !important;
   min-height: 34px !important;
   padding: 0.35rem 0.7rem;
+  opacity: 0;
+  pointer-events: none !important;
   font-size: 0.82rem;
+  transition: opacity 180ms ease;
+}
+
+.home-carousel:hover .home-carousel-pause {
+  opacity: 1;
+  pointer-events: auto !important;
+}
+
+.home-carousel-pause:focus-visible {
+  opacity: 1;
+  pointer-events: auto !important;
 }
 
 .home-carousel-scroll {
@@ -1700,7 +1738,9 @@ html[data-gradients="false"] .hero::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-carousel-slide {
+  .home-carousel-slide,
+  .home-carousel-content,
+  .home-carousel-image {
     transition: none;
   }
 }

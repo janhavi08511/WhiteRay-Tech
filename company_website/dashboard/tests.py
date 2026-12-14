@@ -1,3 +1,4 @@
+import json
 import tempfile
 from pathlib import Path
 from io import StringIO
@@ -291,11 +292,17 @@ class DashboardModuleTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Home Slides Manager')
+        self.assertContains(response, 'Manage the homepage slideshow')
+        self.assertContains(response, 'Home Manager')
         create = self.client.get(reverse('dashboard_create', args=['home_slides']))
         self.assertEqual(create.status_code, 200)
         self.assertContains(create, 'Create Home Slides')
+        self.assertContains(create, 'Badge text')
+        self.assertContains(create, 'wide 16:9 image')
         self.assertContains(create, 'name="secondary_cta_background_color"')
         self.assertContains(create, 'name="secondary_cta_text_color"')
+        self.assertContains(create, 'value="#0b1730"')
+        self.assertContains(create, 'value="#67e8f9"')
         self.assertContains(create, 'type="color"')
 
     def test_super_admin_can_create_clients_and_partners(self):
@@ -385,15 +392,44 @@ class DashboardModuleTests(TestCase):
             ],
         )
         specs = [
-            ('Documents to Decisions – Fully Automated', 'documents-slide.png'),
-            ('AI That Understands Your Business', 'ai-business-slide.png'),
-            ('Your Data, Amplified by AI', 'knowledge-ai-slide.png'),
+            {
+                'heading': 'Your Data, Amplified by AI',
+                'subtitle': 'SYSTEMS THAT TURN INFORMATION INTO INSIGHT',
+                'description': 'Make your organization’s data instantly searchable and conversational. Our RAG-powered systems combine retrieval intelligence with optimized LLMs to deliver context-aware answers, grounded in your real content — secure, private, and accurate.',
+                'primary': 'Discover Knowledge AI',
+                'secondary': 'Start Your Pilot Project',
+                'image': 'b1.png',
+            },
+            {
+                'heading': 'AI That Understands Your Business',
+                'subtitle': 'TRANSFORM DATA, DOCUMENTS & DECISIONS WITH INTELLIGENCE',
+                'description': 'We build end-to-end AI systems that read, reason, and act — from invoice automation and document parsing to enterprise-grade workflows. Our solutions don’t just automate tasks — they make your business smarter, faster, and more scalable.',
+                'primary': 'Explore Our Solutions',
+                'secondary': 'Book a Free Consultation',
+                'image': 'b2.png',
+            },
+            {
+                'heading': 'Documents to Decisions - Fully Automated',
+                'subtitle': 'POWERING THE NEXT GENERATION OF ACCOUNTS PAYABLE & DATA EXTRACTION',
+                'description': 'Eliminate manual data entry and human bottlenecks. Our intelligent document processing combines OCR, LLMs, and workflow automation to extract, validate, and integrate data directly into your ERP or finance system — with precision and compliance.',
+                'primary': 'See It in Action',
+                'secondary': 'Talk to Our Experts',
+                'image': 'b3.png',
+            },
         ]
-        for order, (heading, image_name) in enumerate(specs):
+        for order, spec in enumerate(specs):
             HomeHeroSlide.objects.create(
                 home=home,
-                heading=heading,
-                image=f'home/slides/{image_name}',
+                heading=spec['heading'],
+                subtitle=spec['subtitle'],
+                description=spec['description'],
+                primary_cta_text=spec['primary'],
+                primary_cta_url='/services/',
+                secondary_cta_text=spec['secondary'],
+                secondary_cta_url='/contact/',
+                secondary_cta_background_color='#0b1730',
+                secondary_cta_text_color='#67e8f9',
+                image=f"home/slides/{spec['image']}",
                 order=order,
                 active=True,
             )
@@ -403,8 +439,18 @@ class DashboardModuleTests(TestCase):
         self.assertContains(response, 'data-carousel-autoplay="true"')
         self.assertContains(response, 'data-carousel-interval="2000"')
         self.assertContains(response, 'data-carousel-direction="left"')
-        for heading, _ in specs:
-            self.assertContains(response, heading)
+        content = response.content.decode()
+        for spec in specs:
+            for value in spec.values():
+                self.assertIn(value.replace('&', '&amp;'), content)
+        self.assertLess(
+            content.index(specs[0]['heading']),
+            content.index(specs[1]['heading']),
+        )
+        self.assertLess(
+            content.index(specs[1]['heading']),
+            content.index(specs[2]['heading']),
+        )
         self.assertContains(response, 'Happy Clients', count=3)
         self.assertContains(response, 'Projects Completed', count=3)
         self.assertContains(response, 'Man Experience', count=3)
@@ -1502,3 +1548,151 @@ class DemoContentCommandTests(TestCase):
                 self.assertEqual(collision.title, 'Existing editorial service')
                 self.assertEqual(original_theme.primary_color, '#123456')
                 self.assertEqual(ThemeSettings.objects.count(), 1)
+
+
+@override_settings(
+    CMS_ADMIN_USERNAME='backup-admin',
+    CMS_ADMIN_PASSWORD='StrongPass!123',
+)
+class CmsBackupMergeCommandTests(TestCase):
+    @staticmethod
+    def backup_data():
+        return {
+            'branding': {
+                'logoText': 'Backup tagline',
+                'companyName': 'Backup company',
+                'logoUrl': '',
+                'companyNameImageUrl': '',
+                'faviconUrl': '',
+                'footerLogoUrl': '',
+                'footerCompanyNameImageUrl': '',
+            },
+            'hero': {
+                'title': 'Backup hero',
+                'subtitle': 'Backup subtitle',
+                'description': 'Backup description',
+                'stats': [],
+                'slides': [{
+                    'title': 'Backup hero',
+                    'subtitle': 'Backup subtitle',
+                    'description': 'Backup description',
+                    'cta1': 'Services',
+                    'cta2': 'Contact',
+                    'imageUrl': '',
+                }],
+            },
+            'services': {
+                'title': 'Services',
+                'subtitle': '',
+                'description': '',
+                'items': [{
+                    'title': 'Imported service',
+                    'description': 'Imported service description',
+                    'icon': 'code',
+                    'imageUrl': '',
+                    'features': [],
+                }],
+            },
+            'projects': {
+                'title': 'Projects',
+                'subtitle': '',
+                'description': '',
+                'items': [{
+                    'id': 'project-1',
+                    'title': 'Imported project',
+                    'description': 'Imported project description',
+                    'imageUrl': '',
+                    'tags': [],
+                }],
+            },
+            'contact': {
+                'phone': '1234567890',
+                'email': 'backup@example.test',
+                'address': 'Backup address',
+            },
+            'testimonials': [],
+            'timeline': [],
+            'team': {
+                'title': 'Team',
+                'subtitle': '',
+                'description': '',
+                'members': [{
+                    'name': 'Backup member',
+                    'position': 'Engineer',
+                    'bio': 'Backup biography',
+                    'imageUrl': '',
+                    'linkedin': '',
+                    'email': 'member@example.test',
+                }],
+            },
+            'clients': [],
+            'cloudPartners': [],
+        }
+
+    def test_merge_updates_matching_rows_preserves_other_content_and_is_repeatable(self):
+        admin = CustomUser.objects.create_superuser(
+            username='backup-admin',
+            email='backup-admin@example.test',
+            password='StrongPass!123',
+        )
+        existing_home = HomePage.objects.create(hero_heading='Old hero')
+        SiteSettings.objects.create(
+            company_name='Old company',
+            contact_page_heading='Keep this setting',
+        )
+        existing_service = Service.objects.create(
+            title='Old service',
+            slug='imported-service',
+            short_description='Old description',
+        )
+        Service.objects.create(
+            title='Keep service',
+            slug='keep-service',
+            short_description='Unrelated service',
+        )
+        TeamMember.objects.create(name='Backup member', designation='Engineer')
+        AboutSection.objects.create(
+            title='Keep section',
+            section_type='mission',
+            content='Unrelated section',
+        )
+        NavigationItem.objects.create(label='Old services', url='/services/')
+        NavigationItem.objects.create(label='Keep link', url='/custom/')
+        services_nav_count = NavigationItem.objects.filter(url='/services/').count()
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            backup_path = Path(temp_dir) / 'backup.json'
+            backup_path.write_text(json.dumps(self.backup_data()), encoding='utf-8')
+            call_command(
+                'replace_cms_backup',
+                str(backup_path),
+                '--merge',
+                stdout=StringIO(),
+            )
+            call_command(
+                'replace_cms_backup',
+                str(backup_path),
+                '--merge',
+                stdout=StringIO(),
+            )
+
+        existing_home.refresh_from_db()
+        existing_service.refresh_from_db()
+        site_settings = SiteSettings.objects.get()
+        self.assertEqual(existing_home.hero_heading, 'Backup hero')
+        self.assertEqual(existing_service.title, 'Imported service')
+        self.assertEqual(Service.objects.count(), 2)
+        self.assertEqual(TeamMember.objects.count(), 1)
+        self.assertEqual(TeamMember.objects.get().biography, 'Backup biography')
+        self.assertEqual(site_settings.company_name, 'Backup company')
+        self.assertEqual(site_settings.contact_page_heading, 'Keep this setting')
+        self.assertTrue(AboutSection.objects.filter(title='Keep section').exists())
+        self.assertEqual(AboutSection.objects.filter(title='Backup hero').count(), 1)
+        services_navigation = NavigationItem.objects.filter(url='/services/')
+        self.assertEqual(services_navigation.count(), services_nav_count)
+        self.assertFalse(services_navigation.exclude(label='Services').exists())
+        self.assertTrue(NavigationItem.objects.filter(url='/custom/').exists())
+        self.assertEqual(Page.objects.filter(slug='source-content-backup').count(), 1)
+        self.assertEqual(Page.objects.filter(slug='contact').count(), 1)
+        self.assertEqual(PageSection.objects.filter(section_type='contact').count(), 1)
+        self.assertTrue(CustomUser.objects.filter(pk=admin.pk).exists())

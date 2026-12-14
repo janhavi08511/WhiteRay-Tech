@@ -298,8 +298,21 @@ class HomeHeroSlideManagerForm(forms.ModelForm):
         model = HomeHeroSlide
         fields = CRUD_MODELS['home_slides'][1]
         labels = {
+            'subtitle': 'Badge text',
+            'heading': 'Slide heading',
+            'description': 'Slide description',
+            'image': 'Background image',
+            'primary_cta_text': 'Primary button text',
+            'primary_cta_url': 'Primary button link',
+            'secondary_cta_text': 'Secondary button text',
+            'secondary_cta_url': 'Secondary button link',
             'secondary_cta_background_color': 'Second button background color',
             'secondary_cta_text_color': 'Second button text color',
+        }
+        help_texts = {
+            'subtitle': 'Short uppercase label displayed above the heading.',
+            'image': 'Use a wide 16:9 image for the full-width animated slide background.',
+            'order': 'Slides appear in ascending order.',
         }
         widgets = {
             'secondary_cta_background_color': forms.TextInput(attrs={'type': 'color'}),
@@ -307,10 +320,10 @@ class HomeHeroSlideManagerForm(forms.ModelForm):
         }
 
     def clean_secondary_cta_background_color(self):
-        return self.cleaned_data['secondary_cta_background_color'] or '#ffffff'
+        return self.cleaned_data['secondary_cta_background_color'] or '#0b1730'
 
     def clean_secondary_cta_text_color(self):
-        return self.cleaned_data['secondary_cta_text_color'] or '#0f172a'
+        return self.cleaned_data['secondary_cta_text_color'] or '#67e8f9'
 
 
 class ServiceManagerForm(forms.ModelForm):
