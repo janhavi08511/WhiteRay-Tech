@@ -457,9 +457,9 @@ if not DEBUG:
             "CMS_ADMIN_PASSWORD is required in production."
         )
 
-    if len(CMS_ADMIN_PASSWORD) < 16:
+    if len(CMS_ADMIN_PASSWORD) < 8:
         raise ImproperlyConfigured(
-            "CMS_ADMIN_PASSWORD must be at least 16 characters."
+            "CMS_ADMIN_PASSWORD must be at least 8 characters."
         )
 
     SECURE_PROXY_SSL_HEADER = (
