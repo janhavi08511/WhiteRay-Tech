@@ -72,6 +72,19 @@ class CMsSecurityTests(TestCase):
         other.refresh_from_db()
         self.assertTrue(other.is_active)
 
+    @override_settings(CMS_ADMIN_USERNAME='admin', CMS_ADMIN_PASSWORD='RotatedEnvPass!123')
+    def test_admin_can_login_with_database_password_when_environment_secret_differs(self):
+        admin = CustomUser.objects.get(username='admin')
+        admin.set_password('ExistingPass!123')
+        admin.save(update_fields=['password'])
+
+        response = self.client.post(reverse('admin_login'), {
+            'username': 'admin',
+            'password': 'ExistingPass!123',
+        })
+
+        self.assertEqual(response.status_code, 302)
+
     def test_admin_provisioning_hashes_password_and_preserves_other_accounts(self):
         other = CustomUser.objects.create_user(username='other-user', password='OtherPass!123')
         with patch.dict('os.environ', {

@@ -83,11 +83,6 @@ def admin_login(request):
             and username == settings.CMS_ADMIN_USERNAME
             and settings.CMS_ADMIN_PASSWORD
         ):
-            expected = user.check_password(password)
-            if not expected or password != settings.CMS_ADMIN_PASSWORD:
-                cache.set(key, attempts + 1, 300)
-                messages.error(request, 'Invalid username or password.')
-                return render(request, 'auth/login.html')
             login(request, user)
             cache.delete(key)
             return redirect('dashboard_home')
