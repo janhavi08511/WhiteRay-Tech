@@ -46,6 +46,15 @@ def env_bool(name, default=False):
     }
 
 
+CLOUDINARY_URL = os.getenv("CLOUDINARY_URL", "").strip()
+USE_CLOUDINARY_STORAGE = bool(CLOUDINARY_URL)
+
+if IS_HOSTED and not USE_CLOUDINARY_STORAGE:
+    raise ImproperlyConfigured(
+        "CLOUDINARY_URL is required for hosted media storage."
+    )
+
+
 # =====================================================
 # 2. DEBUG AND SECRET KEY
 # =====================================================
@@ -191,6 +200,9 @@ INSTALLED_APPS = [
     "company_website.site_settings",
     "company_website.activity_logs",
 ]
+
+if USE_CLOUDINARY_STORAGE:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
 
 
 # =====================================================
@@ -400,7 +412,18 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": (
+            "cloudinary_storage.storage.MediaCloudinaryStorage"
+            if USE_CLOUDINARY_STORAGE
+            else "django.core.files.storage.FileSystemStorage"
+        ),
+    },
+    "raw_media": {
+        "BACKEND": (
+            "cloudinary_storage.storage.RawMediaCloudinaryStorage"
+            if USE_CLOUDINARY_STORAGE
+            else "django.core.files.storage.FileSystemStorage"
+        ),
     },
     "staticfiles": {
         "BACKEND": (

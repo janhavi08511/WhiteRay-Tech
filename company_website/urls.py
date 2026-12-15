@@ -48,5 +48,5 @@ urlpatterns = [
 
 handler404 = 'company_website.home.views.page_not_found'
 
-if settings.DEBUG:
+if settings.DEBUG and not settings.USE_CLOUDINARY_STORAGE:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

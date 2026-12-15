@@ -2,8 +2,10 @@ import os
 import mimetypes
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.files.storage import storages
 from django.db import models
 from django.utils.text import get_valid_filename
+from django.utils.deconstruct import deconstructible
 
 
 def validate_upload(file):
@@ -20,8 +22,21 @@ def validate_upload(file):
         raise ValidationError('File exceeds the 10 MB limit.')
 
 
+@deconstructible
+class StorageAlias:
+    def __init__(self, alias):
+        self.alias = alias
+
+    def __getattr__(self, name):
+        return getattr(storages[self.alias], name)
+
+
 class MediaAsset(models.Model):
-    file = models.FileField(upload_to='library/%Y/%m/', validators=[validate_upload])
+    file = models.FileField(
+        upload_to='library/%Y/%m/',
+        validators=[validate_upload],
+        storage=StorageAlias('raw_media'),
+    )
     name = models.CharField(max_length=255)
     alt_text = models.CharField(max_length=255, blank=True)
     file_type = models.CharField(max_length=100, blank=True)

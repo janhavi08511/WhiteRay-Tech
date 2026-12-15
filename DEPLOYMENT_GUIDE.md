@@ -2,6 +2,19 @@
 
 The CMS never stores GitHub credentials in browser code.
 
+## Render uploaded media
+
+Uploaded images and files use Cloudinary in hosted environments so they survive
+Render deploys and work without a persistent disk. Create a Cloudinary account,
+copy its `CLOUDINARY_URL` from the account dashboard, and add it as an
+environment variable on the Render web service. Keep the value private; do not
+put it in source control. Redeploy after setting it. Hosted startup fails with
+a clear error if this variable is missing.
+
+New CMS uploads are stored in Cloudinary. Existing files on Render's ephemeral
+filesystem are not moved automatically; restore them from a backup or upload
+them again through the CMS after configuring Cloudinary.
+
 ## Vercel
 
 Vercel detects the root `manage.py` and the configured WSGI application, so a
@@ -16,6 +29,7 @@ Vercel imports Django settings during the build:
 - `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames, including
   `white-ray-tech-4xev.vercel.app`
 - `CMS_ADMIN_PASSWORD`: the configured CMS password, at least 16 characters
+- `CLOUDINARY_URL`: Cloudinary connection URL for uploaded images and files
 - A PostgreSQL configuration: `DATABASE_URL` or `POSTGRES_URL`, or all of
   `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_HOST`
 
@@ -49,14 +63,14 @@ local development, and process environment variables take precedence. `.env`
 files, `.vercel/`, private key files, and `staticfiles/` are excluded by
 `.gitignore`.
 
-The project has no configured email, Cloudinary, or S3 storage integration, so
-no related credentials are required. The Deploy Manager optionally uses
-`GITHUB_TOKEN` and `GITHUB_REPOSITORY` to dispatch GitHub Actions workflows.
+The project has no configured email or S3 storage integration. The Deploy
+Manager optionally uses `GITHUB_TOKEN` and `GITHUB_REPOSITORY` to dispatch
+GitHub Actions workflows.
 
 Run database migrations against the configured persistent database before
-serving traffic. Vercel's function filesystem is ephemeral; uploaded media
-stored under the local `media/` directory will not persist across deployments.
-Use durable object storage for production uploads.
+serving traffic. Hosted uploads use Cloudinary, not Vercel's ephemeral
+filesystem. Existing local media files are not copied automatically; upload
+them again after configuring Cloudinary.
 
 For local development, `.env.local` and `.env` are loaded without overriding
 environment variables already supplied by the process. `DJANGO_DEBUG` defaults
