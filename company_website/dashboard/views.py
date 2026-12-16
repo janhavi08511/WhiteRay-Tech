@@ -18,6 +18,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 from django.utils.text import slugify
 from django.views.decorators.clickjacking import xframe_options_sameorigin
+from cloudinary.exceptions import NotAllowed as CloudinaryNotAllowed
 import ast
 import json
 import os
@@ -807,7 +808,17 @@ def _manager_form(request, module, obj=None, draft=None):
         if form.is_valid():
             selected_media = _selected_manager_media(module, request, form)
             if not form.errors:
-                saved_payload = _serialize_form(module, form, obj or model())
+                try:
+                    saved_payload = _serialize_form(module, form, obj or model())
+                except CloudinaryNotAllowed:
+                    form.add_error(
+                        None,
+                        'Cloudinary denied this upload because the configured API key '
+                        'does not have asset-create permission. Enable upload/create '
+                        'permission in Cloudinary, update CLOUDINARY_URL in Render, '
+                        'and try again.',
+                    )
+            if not form.errors:
                 saved_payload.update({
                     field_name: asset.file.name
                     for field_name, asset in selected_media.items()

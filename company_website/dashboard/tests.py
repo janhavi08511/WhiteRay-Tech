@@ -2,7 +2,9 @@ import json
 import tempfile
 from pathlib import Path
 from io import StringIO
+from unittest.mock import patch
 
+from cloudinary.exceptions import NotAllowed
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -756,6 +758,34 @@ class DashboardModuleTests(TestCase):
         service.refresh_from_db()
         self.assertEqual(service.title, 'Draft service')
         self.assertContains(self.client.get('/services/'), 'Draft service')
+
+    def test_cloudinary_permission_error_is_shown_on_manager_form(self):
+        self.client.force_login(self.admin)
+        service = Service.objects.create(
+            title='Published service',
+            slug='cloudinary-permission-service',
+            short_description='Published summary',
+            description='Published details',
+            status='published',
+        )
+
+        with patch(
+            'company_website.dashboard.views._serialize_form',
+            side_effect=NotAllowed('missing create permission'),
+        ):
+            response = self.client.post(
+                reverse('dashboard_edit', args=['services', service.pk]),
+                self.service_form_data('Updated service'),
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'does not have asset-create permission')
+        self.assertFalse(
+            ManagedContentDraft.objects.filter(
+                module='services',
+                object_id=str(service.pk),
+            ).exists()
+        )
 
     def test_published_service_icon_change_appears_on_service_detail(self):
         self.client.force_login(self.admin)

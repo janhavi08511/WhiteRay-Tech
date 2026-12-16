@@ -1,5 +1,8 @@
 from django.test import TestCase
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
+from io import BytesIO
 
 from company_website.page_builder.models import Page, PageSection
 from .forms import ContactManagerForm, SiteSettingsForm
@@ -132,6 +135,28 @@ class ContactInquiryTests(TestCase):
         })
         self.assertFalse(invalid.is_valid())
         self.assertIn('contact_map_embed_url', invalid.errors)
+
+    def test_branding_images_allow_other_pillow_extensions(self):
+        image_buffer = BytesIO()
+        Image.new('RGB', (16, 16), 'red').save(image_buffer, format='GIF')
+        image_buffer.seek(0)
+
+        form = SiteSettingsForm(
+            data={
+                'logo_width': 176,
+                'logo_height': 48,
+                'logo_display_mode': 'image_and_name',
+            },
+            files={
+                'favicon': SimpleUploadedFile(
+                    'favicon.gif',
+                    image_buffer.getvalue(),
+                    content_type='image/gif',
+                ),
+            },
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
 
     def test_icon_picker_values_are_saved_for_site_and_about_highlights(self):
         form = SiteSettingsForm(data={

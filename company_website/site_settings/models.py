@@ -1,5 +1,5 @@
 from django.db import models
-from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.core.exceptions import ValidationError
 from urllib.parse import urlsplit
 
@@ -140,17 +140,14 @@ class SiteSettings(models.Model):
     logo = models.ImageField(
         upload_to='brand/',
         blank=True,
-        validators=[FileExtensionValidator(['png', 'jpg', 'jpeg', 'webp'])],
     )
     alternative_logo = models.ImageField(
         upload_to='brand/',
         blank=True,
-        validators=[FileExtensionValidator(['png', 'jpg', 'jpeg', 'webp'])],
     )
     favicon = models.ImageField(
         upload_to='brand/',
         blank=True,
-        validators=[FileExtensionValidator(['png', 'jpg', 'jpeg', 'webp', 'ico'])],
     )
     logo_width = models.PositiveSmallIntegerField(
         default=176, validators=[MinValueValidator(40), MaxValueValidator(320)]
