@@ -186,6 +186,34 @@
   object-fit: contain;
 }
 
+.cms-image-preview {
+  display: grid;
+  max-width: 100%;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #d8e0ec;
+  background: radial-gradient(ellipse at 50% 70%, rgba(77, 133, 218, 0.28), transparent 58%);
+  touch-action: none;
+}
+
+.cms-image-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: grab;
+  object-fit: cover;
+  user-select: none;
+}
+
+.cms-image-preview img:active {
+  cursor: grabbing;
+}
+
 .upload-preview a {
   color: #2563eb;
   font-size: 0.82rem;

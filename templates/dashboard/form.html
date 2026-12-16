@@ -43,7 +43,7 @@
   </section>
 {% endif %}
 <section class="panel">
-  <form method="post" enctype="multipart/form-data" class="cms-form">{% csrf_token %}
+  <form method="post" enctype="multipart/form-data" class="cms-form"{% if module == 'team' %} data-image-preview-profile="team"{% endif %}>{% csrf_token %}
     {% if module == 'animated_icons' %}<p class="form-intro">Browse <a href="https://www.flaticon.com/animated-icons-most-downloaded" target="_blank" rel="noopener noreferrer">Flaticon animated icons</a>, download an animated GIF, and upload it here. Icon files are stored with this website. Enter the required creator attribution; active credits appear in the public footer.</p>{% endif %}
     {{ form.non_field_errors }}
     {% for field in form %}
@@ -52,15 +52,24 @@
       {% else %}
         {% if field.name == 'site_icon_brand_mark' %}<h2 class="form-section-heading">Site-wide icon picker</h2>{% endif %}
         {% if field.name == 'about_highlight_icon_0' %}<h2 class="form-section-heading">About highlight icons</h2>{% endif %}
+        {% if module == 'team' and field.name == 'image_preset' %}<h2 class="form-section-heading">Image display settings</h2>{% endif %}
         <div class="form-field{% if 'icon' in field.name %} form-field--icon-picker{% endif %}">
           {{ field.label_tag }}{{ field }}
           {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
           {{ field.errors }}
           {% if field.field.widget.input_type == 'file' %}
             <div class="upload-preview" data-file-preview="{{ field.name }}">
-              {% for file_preview in file_previews %}
-                {% if file_preview.name == field.name %}<img src="{{ file_preview.url }}" alt="Current {{ field.label|lower }}" loading="lazy"><a href="{{ file_preview.url }}" target="_blank" rel="noopener">View current file</a>{% endif %}
-              {% endfor %}
+              {% if module == 'team' %}
+                <div class="cms-image-preview" data-image-preview data-display-profile="{{ image_preview_profile }}">
+                  {% for file_preview in file_previews %}
+                    {% if file_preview.name == field.name and file_preview.is_image %}<img src="{{ file_preview.url }}" alt="Current {{ field.label|lower }}" loading="lazy" data-cms-image-preview draggable="true">{% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+              {% for file_preview in file_previews %}{% if file_preview.name == field.name %}
+                {% if module != 'team' %}<img src="{{ file_preview.url }}" alt="Current {{ field.label|lower }}" loading="lazy">{% endif %}
+                <a href="{{ file_preview.url }}" target="_blank" rel="noopener">View current file</a>
+              {% endif %}{% endfor %}
             </div>
             {% if managed_content %}
               <input type="hidden" name="media_asset_{{ field.name }}" value="">

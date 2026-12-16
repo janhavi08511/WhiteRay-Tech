@@ -1,0 +1,13 @@
+{% load image_display %}
+{% if image or image_url %}
+  <img
+    src="{% if image %}{{ image.url }}{% else %}{{ image_url }}{% endif %}"
+    alt="{{ image_alt|default:'' }}"
+    {% if image_class %}class="{{ image_class }}"{% endif %}
+    {% if image_data_attribute %}data-{{ image_data_attribute }}{% endif %}
+    style="{% image_display_style display_settings %}"
+    loading="{{ image_loading|default:'lazy' }}"
+    {% if image_fetchpriority %}fetchpriority="{{ image_fetchpriority }}"{% endif %}
+    {% if image_aria_hidden %}aria-hidden="true"{% endif %}
+  >
+{% endif %}

@@ -3455,18 +3455,21 @@ html[data-appearance="dark"] .nav-submenu {
 
 .team-member-card__portrait {
   display: grid;
-  height: 15rem;
-  place-items: end center;
+  width: 180px;
+  height: 180px;
+  min-height: 180px;
+  place-items: center;
   overflow: hidden;
-  padding: 1rem 1rem 0;
+  margin-inline: auto;
+  padding: 0;
   background: radial-gradient(ellipse at 50% 70%, rgba(77, 133, 218, 0.28), transparent 58%);
 }
 
-.team-member-card__portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
+.team-member-card__image {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center 20%;
 }
 
 .team-member-card__monogram {
@@ -3574,10 +3577,6 @@ html[data-appearance="dark"] .nav-submenu {
 
 .team-member-grid--home {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.team-member-grid--home .team-member-card__portrait {
-  height: 12rem;
 }
 
 .team-member-grid--home .team-member-card__content {
@@ -3770,9 +3769,6 @@ html[data-appearance="dark"] .nav-submenu {
     padding-block: 3rem;
   }
 
-  .team-member-card__portrait {
-    height: 14rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

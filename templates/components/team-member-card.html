@@ -1,7 +1,8 @@
+{% load image_display %}
 <article class="team-member-card">
-  <div class="team-member-card__portrait">
+  <div class="team-member-card__portrait" style="{% image_frame_style member %}">
     {% if member.profile_image %}
-      <img src="{{ member.profile_image.url }}" alt="{{ member.name }}" loading="lazy">
+      {% include 'components/aligned-image.html' with image=member.profile_image image_alt=member.name image_class='team-member-card__image' display_settings=member %}
     {% else %}
       <span class="team-member-card__monogram" aria-hidden="true">{{ member.name|first|upper }}</span>
     {% endif %}

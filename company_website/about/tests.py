@@ -79,7 +79,7 @@ class AboutPageTests(TestCase):
         response = self.client.get('/about/')
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'public.css?v=live-ui-alignment-1')
+        self.assertContains(response, 'public.css?v=team-image-display-1')
         self.assertContains(response, 'class="relationship-section relationship-section--clients"')
         self.assertContains(response, 'About page client')
         self.assertContains(response, 'class="relationship-section relationship-section--partners"')

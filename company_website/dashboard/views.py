@@ -63,6 +63,40 @@ from company_website.site_settings.forms import (
     icon_choices_for_value,
 )
 
+IMAGE_DISPLAY_FIELDS = [
+    'image_preset', 'image_fit', 'image_aspect_ratio',
+    'image_horizontal_alignment', 'image_vertical_alignment',
+    'image_position_x', 'image_position_y', 'image_width', 'image_height',
+    'image_border_radius', 'image_background_color',
+]
+
+
+class ImageDisplayManagerForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field_name in IMAGE_DISPLAY_FIELDS:
+            if field_name in self.fields:
+                self.fields[field_name].required = False
+
+    def clean(self):
+        cleaned_data = super().clean()
+        choice_fields = {
+            'image_preset', 'image_fit', 'image_aspect_ratio',
+            'image_horizontal_alignment', 'image_vertical_alignment',
+        }
+        for field_name in IMAGE_DISPLAY_FIELDS:
+            if field_name not in self.fields:
+                continue
+            field = self._meta.model._meta.get_field(field_name)
+            if field_name not in self.data or (
+                field_name in choice_fields and not cleaned_data.get(field_name)
+            ):
+                if self.instance.pk:
+                    cleaned_data[field_name] = getattr(self.instance, field_name)
+                else:
+                    cleaned_data[field_name] = field.get_default()
+        return cleaned_data
+
 
 def admin_login(request):
     if request.user.is_authenticated:
@@ -184,7 +218,7 @@ CRUD_MODELS = {
     'animated_icons': (AnimatedSiteIcon, ['placement', 'file', 'attribution_text', 'attribution_url', 'active']),
     'services': (Service, ['title','slug','short_description','description','icon','icon_image','cover_image','card_visual','technologies','features','benefits','seo_title','seo_description','order','featured']),
     'products': (Product, ['name','slug','logo','icon_image','cover_image','card_visual','short_description','description','features','technologies','category','pricing','demo_url','documentation_url','seo_title','seo_description','featured','order']),
-    'team': (TeamMember, ['name','profile_image','designation','department','biography','skills','linkedin_url','github_url','email','order']),
+    'team': (TeamMember, ['name','profile_image','designation','department','biography','skills','linkedin_url','github_url','email','order', *IMAGE_DISPLAY_FIELDS]),
     'content': (Article, ['title','slug','author_display_name','category','tags','featured_image','excerpt','body','scheduled_at','seo_title','seo_description','focus_keyword']),
     'home': (HomePage, ['hero_heading','hero_subtitle','hero_image','hero_background_image','primary_cta_text','primary_cta_url','secondary_cta_text','secondary_cta_url','introduction','featured_services','featured_products','featured_about','featured_team','products_section_eyebrow','products_section_heading','products_section_description','products_section_button_text','hero_slider_autoplay','hero_slider_interval','hero_slider_transition_speed','hero_slider_statistics','hero_slider_direction']),
     'home_slides': (HomeHeroSlide, [
@@ -673,10 +707,15 @@ def _manager_media_previews(module, payload):
         field = model._meta.get_field(field_name)
         path = payload.get(field_name)
         if isinstance(field, models.FileField) and path:
-            previews.append({
+            preview = {
                 'name': field_name,
                 'url': default_storage.url(path),
-            })
+            }
+            if module == 'team':
+                preview['is_image'] = os.path.splitext(path)[1].lower() in {
+                    '.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif',
+                }
+            previews.append(preview)
     return previews
 
 
@@ -801,7 +840,11 @@ def _manager_form(request, module, obj=None, draft=None):
     elif module == 'about':
         form_class = AboutSectionManagerForm
     else:
-        form_class = forms.modelform_factory(model, fields=field_names)
+        form_class = forms.modelform_factory(
+            model,
+            form=ImageDisplayManagerForm if module == 'team' else forms.ModelForm,
+            fields=field_names,
+        )
     initial = draft.payload if draft else None
     if request.method == 'POST':
         form = form_class(request.POST, request.FILES, instance=obj, initial=initial)
@@ -855,6 +898,7 @@ def _manager_form(request, module, obj=None, draft=None):
         'object': obj,
         'draft': draft,
         'managed_content': True,
+        'image_preview_profile': 'team' if module == 'team' else '',
         'file_previews': _manager_media_previews(module, preview_payload),
         'revisions': draft.revisions.select_related('created_by').all() if draft else [],
     })
@@ -1311,7 +1355,11 @@ def dashboard_edit(request, module, pk=None):
     form_class = (
         SiteSettingsForm
         if module == 'settings'
-        else forms.modelform_factory(model, fields=fields)
+        else forms.modelform_factory(
+            model,
+            form=ImageDisplayManagerForm if module == 'team' else forms.ModelForm,
+            fields=fields,
+        )
     )
     if request.method == 'POST':
         form = form_class(request.POST, request.FILES, instance=obj)
@@ -1340,14 +1388,13 @@ def dashboard_edit(request, module, pk=None):
             image = getattr(obj, field_name)
             if image:
                 file_previews.append({'name': field_name, 'url': image.url})
-    elif module == 'animated_icons' and obj and obj.file:
-        file_previews.append({'name': 'file', 'url': obj.file.url})
     return render(request, 'dashboard/form.html', {
         'form': form,
         'module': module,
         'module_label': 'Home Slides' if module == 'home_slides' else module.replace('_', ' ').title(),
         'object': obj,
         'file_previews': file_previews,
+        'image_preview_profile': 'team' if module == 'team' else '',
     })
 
 

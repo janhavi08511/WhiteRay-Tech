@@ -50,3 +50,21 @@ class TeamPageTests(TestCase):
         self.assertNotContains(response, 'class="team-page-hero"')
         self.assertNotContains(response, 'class="team-member-grid"')
         self.assertNotContains(response, 'Hidden profile')
+
+    def test_team_portrait_uses_square_cover_crop_with_top_focal_point(self):
+        TeamMember.objects.create(
+            name='Portrait alignment',
+            designation='Engineer',
+            profile_image='team/portrait.png',
+        )
+
+        response = self.client.get('/team/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="team-member-card__portrait"')
+        self.assertContains(response, 'class="team-member-card__image"')
+        self.assertContains(response, 'object-fit:cover')
+        self.assertContains(response, 'object-position:50% 20%')
+        self.assertContains(response, 'aspect-ratio:1 / 1')
+        self.assertContains(response, 'width:180px')
+        self.assertContains(response, 'height:180px')

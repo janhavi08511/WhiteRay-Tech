@@ -1356,6 +1356,48 @@ class DashboardModuleTests(TestCase):
         self.client.post(reverse('dashboard_managed_draft_publish', args=['team', draft.pk]))
         self.assertNotContains(self.client.get('/team/'), 'Updated teammate')
 
+    def test_team_manager_updates_image_focal_point_without_reuploading(self):
+        self.client.force_login(self.admin)
+        member = TeamMember.objects.create(
+            name='Existing portrait',
+            designation='Engineer',
+            profile_image='team/existing-portrait.png',
+        )
+        edit_form = self.client.get(reverse('dashboard_edit', args=['team', member.pk]))
+        self.assertContains(edit_form, 'data-image-preview')
+        self.assertContains(edit_form, 'data-display-profile="team"')
+        self.assertContains(edit_form, 'id="id_image_position_y"')
+
+        response = self.client.post(
+            reverse('dashboard_edit', args=['team', member.pk]),
+            {
+                'name': member.name,
+                'designation': member.designation,
+                'department': '',
+                'biography': '',
+                'skills': '[]',
+                'linkedin_url': '',
+                'github_url': '',
+                'email': '',
+                'order': '0',
+                'image_position_y': '8',
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        draft = ManagedContentDraft.objects.get(module='team', object_id=str(member.pk))
+        self.assertEqual(draft.payload['profile_image'], 'team/existing-portrait.png')
+        self.assertEqual(draft.payload['image_position_y'], 8)
+
+        response = self.client.post(
+            reverse('dashboard_managed_draft_publish', args=['team', draft.pk]),
+        )
+
+        self.assertEqual(response.status_code, 302)
+        member.refresh_from_db()
+        self.assertEqual(member.profile_image.name, 'team/existing-portrait.png')
+        self.assertEqual(member.image_position_y, 8)
+
     def test_manager_can_select_an_existing_library_image(self):
         self.client.force_login(self.admin)
         service = Service.objects.create(

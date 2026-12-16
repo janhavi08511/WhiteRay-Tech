@@ -31,6 +31,19 @@
       preview.src = asset.url;
       preview.hidden = false;
       preview.alt = asset.alt_text || asset.name;
+      const displayFrame = wrapper.querySelector('[data-image-preview]');
+      if (displayFrame) {
+        let displayImage = displayFrame.querySelector('[data-cms-image-preview]');
+        if (!displayImage) {
+          displayImage = document.createElement('img');
+          displayImage.dataset.cmsImagePreview = '';
+          displayImage.draggable = true;
+          displayFrame.append(displayImage);
+        }
+        displayImage.src = asset.url;
+        displayImage.alt = asset.alt_text || asset.name;
+        document.dispatchEvent(new Event('image-display-preview'));
+      }
       const label = wrapper.querySelector('[data-selected-media-name]');
       if (label) label.textContent = `Selected: ${asset.name}`;
       if (fileInput) fileInput.value = '';
