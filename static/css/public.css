@@ -112,8 +112,8 @@
   display: block;
   width: auto;
   height: auto;
-  max-width: min(var(--logo-max-width, 320px), 42vw);
-  max-height: var(--logo-responsive-height);
+  max-width: min(184px, 42vw);
+  max-height: 32px;
   object-fit: contain;
 }
 

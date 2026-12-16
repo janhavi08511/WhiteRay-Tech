@@ -278,8 +278,8 @@
   display: block;
   width: auto;
   height: auto;
-  max-width: min(var(--preview-logo-max-width, 320px), 40vw);
-  max-height: var(--preview-logo-height, 48px);
+  max-width: min(184px, 40vw);
+  max-height: 32px;
   object-fit: contain;
 }
 
@@ -427,10 +427,6 @@
   max-width: min(var(--preview-logo-tablet-width, 156px), var(--preview-logo-max-width, 320px), 40vw);
 }
 
-.branding-preview[data-device="tablet"] .branding-preview__name-image {
-  max-height: var(--preview-logo-tablet-height, 42px);
-}
-
 .branding-preview[data-device="mobile"] .branding-preview__bar {
   min-height: 64px;
   padding-inline: 0.7rem;
@@ -440,11 +436,6 @@
   width: var(--preview-logo-mobile-width, 128px);
   height: var(--preview-logo-mobile-height, 36px);
   max-width: min(var(--preview-logo-mobile-width, 128px), var(--preview-logo-max-width, 320px), 40vw);
-}
-
-.branding-preview[data-device="mobile"] .branding-preview__name-image {
-  max-width: min(var(--preview-logo-max-width, 320px), 40vw);
-  max-height: var(--preview-logo-mobile-height, 36px);
 }
 
 .branding-preview[data-device="mobile"] .branding-preview__nav,
