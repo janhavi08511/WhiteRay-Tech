@@ -83,7 +83,7 @@
             {% endif %}
           {% endif %}
         </div>
-        {% if module == 'settings' and field.name == 'logo_alt_text' %}
+        {% if module == 'settings' and field.name == 'company_name_image_alt_text' %}
           <section class="branding-preview" data-branding-preview data-device="desktop" aria-label="Live website header preview">
             <header class="branding-preview__bar" data-branding-preview-bar>
               <a class="branding-preview__brand" href="#" tabindex="-1" data-branding-preview-brand data-logo-alignment="left" data-logo-vertical-alignment="center">
@@ -91,6 +91,9 @@
                   <img class="branding-preview__logo" src="{{ file_preview.url }}" alt="" data-branding-preview-image>
                 {% endif %}{% endfor %}
                 <span class="branding-preview__copy" data-branding-preview-copy>
+                  {% for file_preview in file_previews %}{% if file_preview.name == 'company_name_image' %}
+                    <img class="branding-preview__name-image" src="{{ file_preview.url }}" alt="{{ form.company_name_image_alt_text.value|default:form.company_name.value }}" data-branding-preview-name-image hidden>
+                  {% endif %}{% endfor %}
                   <strong data-branding-preview-name>{{ form.company_name.value|default:'Company name' }}</strong>
                   <small data-branding-preview-tagline{% if not form.tagline.value %} hidden{% endif %}>{{ form.tagline.value }}</small>
                 </span>

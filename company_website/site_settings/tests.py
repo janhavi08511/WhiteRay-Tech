@@ -143,6 +143,40 @@ class ContactInquiryTests(TestCase):
         self.assertContains(response, '--logo-tablet-width:148px')
         self.assertContains(response, '--header-padding:14px')
 
+    def test_company_name_image_replaces_text_while_preserving_the_symbol(self):
+        SiteSettings.objects.create(
+            company_name='Northstar Systems',
+            logo='brand/northstar-symbol.png',
+            company_name_image='brand/northstar-wordmark.webp',
+            company_name_image_alt_text='Northstar Systems wordmark',
+            logo_display_mode='image_and_name',
+        )
+
+        response = self.client.get('/about/')
+        content = response.content.decode()
+        header = content.split('<header class="site-header"', 1)[1].split('</header>', 1)[0]
+        footer = content.split('<div class="footer-brand">', 1)[1].split('</div>', 1)[0]
+
+        self.assertIn('src="/media/brand/northstar-symbol.png"', header)
+        self.assertIn('src="/media/brand/northstar-wordmark.webp"', header)
+        self.assertIn('alt="Northstar Systems wordmark"', header)
+        self.assertNotIn('<strong>Northstar Systems</strong>', header)
+        self.assertIn('src="/media/brand/northstar-wordmark.webp"', footer)
+        self.assertNotIn('<strong>Northstar Systems</strong>', footer)
+
+    def test_text_only_mode_keeps_text_when_a_company_name_image_exists(self):
+        SiteSettings.objects.create(
+            company_name='Text-first brand',
+            company_name_image='brand/company-wordmark.png',
+            logo_display_mode='text_only',
+        )
+
+        response = self.client.get('/about/')
+        header = response.content.decode().split('<header class="site-header"', 1)[1].split('</header>', 1)[0]
+
+        self.assertIn('<strong>Text-first brand</strong>', header)
+        self.assertNotIn('class="brand-name-image"', header)
+
     def test_header_and_footer_fall_back_to_company_name_without_logo(self):
         SiteSettings.objects.create(
             company_name='Text-only brand',
@@ -159,6 +193,7 @@ class ContactInquiryTests(TestCase):
             logo_fit='cover',
             logo_tablet_width=204,
             logo_alignment='right',
+            company_name_image_alt_text='Stored wordmark alt text',
         )
         form = SiteSettingsForm(
             data={
@@ -173,6 +208,10 @@ class ContactInquiryTests(TestCase):
         self.assertEqual(form.cleaned_data['logo_fit'], 'cover')
         self.assertEqual(form.cleaned_data['logo_tablet_width'], 204)
         self.assertEqual(form.cleaned_data['logo_alignment'], 'right')
+        self.assertEqual(
+            form.cleaned_data['company_name_image_alt_text'],
+            'Stored wordmark alt text',
+        )
 
     def test_brand_logo_form_rejects_svg_uploads(self):
         form = SiteSettingsForm(
@@ -192,6 +231,43 @@ class ContactInquiryTests(TestCase):
 
         self.assertFalse(form.is_valid())
         self.assertIn('logo', form.errors)
+
+    def test_company_name_image_form_accepts_webp_and_rejects_svg(self):
+        image_buffer = BytesIO()
+        Image.new('RGB', (16, 8), 'blue').save(image_buffer, format='WEBP')
+
+        valid = SiteSettingsForm(
+            data={
+                'logo_width': 176,
+                'logo_height': 48,
+                'logo_display_mode': 'image_and_name',
+            },
+            files={
+                'company_name_image': SimpleUploadedFile(
+                    'company-wordmark.webp',
+                    image_buffer.getvalue(),
+                    content_type='image/webp',
+                ),
+            },
+        )
+        self.assertTrue(valid.is_valid(), valid.errors)
+
+        invalid = SiteSettingsForm(
+            data={
+                'logo_width': 176,
+                'logo_height': 48,
+                'logo_display_mode': 'image_and_name',
+            },
+            files={
+                'company_name_image': SimpleUploadedFile(
+                    'company-wordmark.svg',
+                    b'<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                    content_type='image/svg+xml',
+                ),
+            },
+        )
+        self.assertFalse(invalid.is_valid())
+        self.assertIn('company_name_image', invalid.errors)
 
     def test_header_cta_rejects_non_web_url_schemes(self):
         unsafe = SiteSettingsForm(data={

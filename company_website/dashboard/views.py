@@ -235,7 +235,8 @@ CRUD_MODELS = {
     'seo': (SEOSettings, ['title_suffix','default_description','default_keywords','og_image','robots_txt','page_metadata']),
     'settings': (SiteSettings, [
         'company_name', 'tagline', 'logo', 'alternative_logo', 'favicon',
-        'logo_alt_text', 'logo_width', 'logo_height', 'logo_max_width',
+        'logo_alt_text', 'company_name_image', 'company_name_image_alt_text',
+        'logo_width', 'logo_height', 'logo_max_width',
         'logo_tablet_width', 'logo_tablet_height', 'logo_mobile_width',
         'logo_mobile_height', 'logo_alignment', 'logo_vertical_alignment',
         'logo_fit', 'logo_display_mode', 'logo_spacing',
@@ -744,11 +745,14 @@ def _selected_manager_media(module, request, form):
         if not asset.file_type.startswith('image/'):
             form.add_error(field_name, 'Only images can be selected for this field.')
             continue
-        if module == 'settings' and field_name in ('logo', 'alternative_logo', 'favicon'):
+        if module == 'settings' and field_name in (
+            'logo', 'alternative_logo', 'company_name_image', 'favicon',
+        ):
             extension = os.path.splitext(asset.file.name)[1].lower()
             allowed_extensions = {
                 'logo': {'.png', '.jpg', '.jpeg', '.webp'},
                 'alternative_logo': {'.png', '.jpg', '.jpeg', '.webp'},
+                'company_name_image': {'.png', '.jpg', '.jpeg', '.webp'},
                 'favicon': {'.png', '.jpg', '.jpeg', '.webp', '.ico', '.gif'},
             }[field_name]
             if extension not in allowed_extensions:
@@ -759,7 +763,7 @@ def _selected_manager_media(module, request, form):
                 )
                 form.add_error(
                     field_name,
-                    f'Select a {supported_formats} image. SVG logos are disabled.',
+                    f'Select a {supported_formats} image. SVG branding images are disabled.',
                 )
                 continue
             if asset.size > 5 * 1024 * 1024:
@@ -1014,6 +1018,7 @@ def media_placement_targets():
     for site in SiteSettings.objects.all():
         add_field(f'settings:{site.pk}:logo', site, 'logo', 'Website logo')
         add_field(f'settings:{site.pk}:alternative_logo', site, 'alternative_logo', 'Alternative website logo')
+        add_field(f'settings:{site.pk}:company_name_image', site, 'company_name_image', 'Website company name image')
         add_field(f'settings:{site.pk}:favicon', site, 'favicon', 'Website favicon')
     for seo in SEOSettings.objects.all():
         add_field(f'seo:{seo.pk}:og_image', seo, 'og_image', 'Default social sharing image')
@@ -1409,7 +1414,7 @@ def dashboard_edit(request, module, pk=None):
         form = form_class(instance=obj)
     file_previews = []
     if module == 'settings' and obj:
-        for field_name in ('logo', 'alternative_logo', 'favicon'):
+        for field_name in ('logo', 'alternative_logo', 'company_name_image', 'favicon'):
             image = getattr(obj, field_name)
             if image:
                 file_previews.append({'name': field_name, 'url': image.url})

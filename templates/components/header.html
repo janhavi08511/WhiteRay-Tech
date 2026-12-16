@@ -7,8 +7,12 @@
       {% endif %}
       {% if not site or site.logo_display_mode != 'image_only' or not site.logo %}
         <span class="brand-copy">
-          <strong>{{ brand_name }}</strong>
-          {% if site.tagline %}<small>{{ site.tagline }}</small>{% endif %}
+          {% if site and site.company_name_image and site.logo_display_mode != 'text_only' %}
+            <img class="brand-name-image" src="{{ site.company_name_image.url }}" alt="{{ site.company_name_image_alt_text|default:brand_name }}" loading="eager">
+          {% else %}
+            <strong>{{ brand_name }}</strong>
+          {% endif %}
+          {% if site and site.tagline and site.logo_display_mode != 'image_only' %}<small>{{ site.tagline }}</small>{% endif %}
         </span>
       {% endif %}
     </a>

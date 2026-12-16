@@ -140,6 +140,7 @@ class SiteSettingsForm(forms.ModelForm):
         'logo_display_mode', 'logo_alignment', 'logo_vertical_alignment',
         'logo_fit', 'logo_spacing', 'logo_header_background', 'header_padding',
     )
+    BRANDING_TEXT_FIELDS = ('company_name_image_alt_text',)
 
     about_highlights = forms.JSONField(
         required=False,
@@ -151,7 +152,8 @@ class SiteSettingsForm(forms.ModelForm):
         model = SiteSettings
         fields = [
             'company_name', 'tagline', 'logo', 'alternative_logo', 'favicon',
-            'logo_alt_text', 'logo_width', 'logo_height', 'logo_max_width',
+            'logo_alt_text', 'company_name_image', 'company_name_image_alt_text',
+            'logo_width', 'logo_height', 'logo_max_width',
             'logo_tablet_width', 'logo_tablet_height',
             'logo_mobile_width', 'logo_mobile_height',
             'logo_alignment', 'logo_vertical_alignment', 'logo_fit',
@@ -188,6 +190,7 @@ class SiteSettingsForm(forms.ModelForm):
             'social_links': forms.Textarea(attrs={'rows': 4}),
             'logo': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
             'alternative_logo': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
+            'company_name_image': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
             'favicon': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/x-icon,image/gif'}),
             'home_cta_description': forms.Textarea(attrs={'rows': 3}),
             'product_page_description': forms.Textarea(attrs={'rows': 3}),
@@ -206,6 +209,8 @@ class SiteSettingsForm(forms.ModelForm):
             'logo': 'Primary logo',
             'alternative_logo': 'Secondary logo (optional)',
             'logo_alt_text': 'Logo alternative text',
+            'company_name_image': 'Company name image (replaces name text)',
+            'company_name_image_alt_text': 'Company name image alternative text',
             'logo_alignment': 'Horizontal logo alignment',
             'logo_vertical_alignment': 'Vertical logo alignment',
             'logo_header_background': 'Header logo background',
@@ -234,6 +239,13 @@ class SiteSettingsForm(forms.ModelForm):
             'alternative_logo',
             {'.png', '.jpg', '.jpeg', '.webp'},
             'Use a PNG, JPG/JPEG, or WebP logo. SVG uploads are disabled.',
+        )
+
+    def clean_company_name_image(self):
+        return self._clean_brand_image(
+            'company_name_image',
+            {'.png', '.jpg', '.jpeg', '.webp'},
+            'Use a PNG, JPG/JPEG, or WebP wordmark. SVG uploads are disabled.',
         )
 
     def clean_favicon(self):
@@ -294,6 +306,9 @@ class SiteSettingsForm(forms.ModelForm):
                     cleaned_data[field_name] = getattr(self.instance, field_name)
                 else:
                     cleaned_data[field_name] = settings_model._meta.get_field(field_name).get_default()
+        for field_name in self.BRANDING_TEXT_FIELDS:
+            if field_name not in self.data and self.instance.pk:
+                cleaned_data[field_name] = getattr(self.instance, field_name)
 
         stored_icons = self.initial.get('icon_overrides')
         if stored_icons is None and self.instance and self.instance.pk:
@@ -322,7 +337,7 @@ class SiteSettingsForm(forms.ModelForm):
             cleaned_data['about_highlights'] = highlights
 
         max_size = 5 * 1024 * 1024
-        for field_name in ('logo', 'alternative_logo', 'favicon'):
+        for field_name in ('logo', 'alternative_logo', 'company_name_image', 'favicon'):
             upload = self.files.get(field_name)
             if upload and upload.size > max_size:
                 self.add_error(field_name, 'Image files must be 5 MB or smaller.')

@@ -1052,6 +1052,7 @@ class DashboardModuleTests(TestCase):
         site = SiteSettings.objects.create(
             company_name='Published settings',
             logo='brand/published-logo.png',
+            company_name_image='brand/published-wordmark.webp',
         )
         Product.objects.create(
             name='Preview product',
@@ -1077,6 +1078,7 @@ class DashboardModuleTests(TestCase):
             'company_name': 'Draft settings',
             'tagline': 'Draft company tagline',
             'logo_alt_text': 'Draft company logo',
+            'company_name_image_alt_text': 'Draft company wordmark',
             'logo_width': '176',
             'logo_height': '48',
             'logo_max_width': '300',
@@ -1133,6 +1135,9 @@ class DashboardModuleTests(TestCase):
         self.assertContains(edit_form, 'data-branding-preview')
         self.assertContains(edit_form, 'data-branding-device="mobile"')
         self.assertContains(edit_form, 'name="logo-clear"')
+        self.assertContains(edit_form, 'Company name image (replaces name text)')
+        self.assertContains(edit_form, 'name="company_name_image-clear"')
+        self.assertContains(edit_form, 'data-branding-preview-name-image')
 
         response = self.client.post(
             reverse('dashboard_edit', args=['settings', site.pk]),
@@ -1149,6 +1154,7 @@ class DashboardModuleTests(TestCase):
         self.assertEqual(draft.payload['logo_alignment'], 'center')
         self.assertEqual(draft.payload['logo_tablet_width'], 144)
         self.assertEqual(draft.payload['logo_alt_text'], 'Draft company logo')
+        self.assertEqual(draft.payload['company_name_image_alt_text'], 'Draft company wordmark')
         edit_response = self.client.get(reverse(
             'dashboard_managed_draft_edit',
             args=['settings', draft.pk],

@@ -176,6 +176,16 @@ class SiteSettings(models.Model):
         blank=True,
         help_text='Accessible description for the logo. Defaults to the company name.',
     )
+    company_name_image = models.ImageField(
+        upload_to='brand/',
+        blank=True,
+        help_text='Optional wordmark image shown instead of the company-name text. PNG, JPG/JPEG, or WebP; up to 5 MB. SVG is not accepted.',
+    )
+    company_name_image_alt_text = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text='Accessible description for the wordmark image. Defaults to the company name.',
+    )
     logo_width = models.PositiveSmallIntegerField(
         default=176,
         validators=[MinValueValidator(40), MaxValueValidator(320)],

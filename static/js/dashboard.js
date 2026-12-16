@@ -61,138 +61,165 @@ document.querySelectorAll('.cms-form[data-image-preview-profile="team"] [data-fi
     image.dataset.objectUrl = URL.createObjectURL(file);
     image.src = image.dataset.objectUrl;
     updateImagePreviews();
-
-    const brandingPreview = document.querySelector('[data-branding-preview]');
-    if (brandingPreview) {
-      const previewBar = brandingPreview.querySelector('[data-branding-preview-bar]');
-      const previewBrand = brandingPreview.querySelector('[data-branding-preview-brand]');
-      const previewImageSelector = '[data-branding-preview-image]';
-      const logoInput = document.getElementById('id_logo');
-      const logoClear = document.querySelector('[name="logo-clear"]');
-      const fieldValue = (name, fallback = '') => document.getElementById(`id_${name}`)?.value || fallback;
-
-      const updateBrandingPreview = () => {
-        const companyName = fieldValue('company_name', 'Company name') || 'Company name';
-        const tagline = fieldValue('tagline');
-        let previewImage = brandingPreview.querySelector(previewImageSelector);
-        const hasLogo = Boolean(
-          previewImage?.getAttribute('src')
-          && !logoClear?.checked
-        );
-
-        const name = brandingPreview.querySelector('[data-branding-preview-name]');
-        const previewTagline = brandingPreview.querySelector('[data-branding-preview-tagline]');
-        if (name) name.textContent = companyName;
-        if (previewTagline) {
-          previewTagline.textContent = tagline;
-          previewTagline.hidden = !tagline;
-        }
-
-        if (previewImage) {
-          previewImage.hidden = !hasLogo;
-          previewImage.alt = fieldValue('logo_alt_text') || companyName;
-          previewImage.dataset.logoFit = fieldValue('logo_fit', 'contain');
-          previewImage.dataset.logoBackground = fieldValue('logo_header_background', 'transparent');
-        }
-
-        const mode = fieldValue('logo_display_mode', 'image_and_name');
-        brandingPreview.dataset.logoDisplayMode = mode;
-        brandingPreview.dataset.hasLogo = String(hasLogo);
-        if (previewBrand) {
-          previewBrand.dataset.logoAlignment = fieldValue('logo_alignment', 'left');
-          previewBrand.dataset.logoVerticalAlignment = fieldValue('logo_vertical_alignment', 'center');
-        }
-        if (previewBar) {
-          previewBar.dataset.logoAlignment = fieldValue('logo_alignment', 'left');
-          const padding = Number(fieldValue('header_padding', 8));
-          previewBar.style.paddingBlock = `${Number.isFinite(padding) ? padding : 8}px`;
-        }
-
-        const setDimension = (variable, field, fallback) => {
-          const dimension = Number(fieldValue(field, fallback));
-          brandingPreview.style.setProperty(
-            variable,
-            `${Number.isFinite(dimension) ? dimension : fallback}px`,
-          );
-        };
-        setDimension('--preview-logo-width', 'logo_width', 176);
-        setDimension('--preview-logo-height', 'logo_height', 48);
-        setDimension('--preview-logo-max-width', 'logo_max_width', 320);
-        setDimension('--preview-logo-tablet-width', 'logo_tablet_width', 156);
-        setDimension('--preview-logo-tablet-height', 'logo_tablet_height', 42);
-        setDimension('--preview-logo-mobile-width', 'logo_mobile_width', 128);
-        setDimension('--preview-logo-mobile-height', 'logo_mobile_height', 36);
-        setDimension('--preview-logo-spacing', 'logo_spacing', 12);
-        brandingPreview.style.setProperty('--preview-logo-fit', fieldValue('logo_fit', 'contain') === 'cover' ? 'cover' : 'contain');
-        brandingPreview.style.setProperty(
-          '--preview-logo-vertical',
-          {top: 'flex-start', center: 'center', bottom: 'flex-end'}[
-            fieldValue('logo_vertical_alignment', 'center')
-          ] || 'center',
-        );
-      };
-
-      const updateSelectedLogo = () => {
-        const file = logoInput?.files?.[0];
-        if (file && file.type.startsWith('image/')) {
-          let previewImage = brandingPreview.querySelector(previewImageSelector);
-          if (!previewImage) {
-            previewImage = document.createElement('img');
-            previewImage.className = 'branding-preview__logo';
-            previewImage.dataset.brandingPreviewImage = '';
-            previewImage.alt = '';
-            previewBrand?.prepend(previewImage);
-          }
-          if (previewImage.dataset.objectUrl) URL.revokeObjectURL(previewImage.dataset.objectUrl);
-          previewImage.dataset.objectUrl = URL.createObjectURL(file);
-          previewImage.src = previewImage.dataset.objectUrl;
-          if (logoClear) logoClear.checked = false;
-        }
-        updateBrandingPreview();
-      };
-
-      document.addEventListener('branding-media-selected', (event) => {
-        if (event.detail?.fieldName !== 'logo') return;
-        let previewImage = brandingPreview.querySelector(previewImageSelector);
-        if (!previewImage) {
-          previewImage = document.createElement('img');
-          previewImage.className = 'branding-preview__logo';
-          previewImage.dataset.brandingPreviewImage = '';
-          previewBrand?.prepend(previewImage);
-        }
-        if (previewImage.dataset.objectUrl) URL.revokeObjectURL(previewImage.dataset.objectUrl);
-        previewImage.src = event.detail.url;
-        previewImage.alt = event.detail.alt;
-        if (logoClear) logoClear.checked = false;
-        updateBrandingPreview();
-      });
-
-      logoInput?.addEventListener('change', updateSelectedLogo);
-      logoClear?.addEventListener('change', updateBrandingPreview);
-      [
-        'company_name', 'tagline', 'logo_alt_text', 'logo_width', 'logo_height',
-        'logo_max_width', 'logo_tablet_width', 'logo_tablet_height',
-        'logo_mobile_width', 'logo_mobile_height', 'logo_display_mode',
-        'logo_alignment', 'logo_vertical_alignment', 'logo_fit', 'logo_spacing',
-        'logo_header_background', 'header_padding'
-      ].forEach((fieldName) => {
-        const input = document.getElementById(`id_${fieldName}`);
-        input?.addEventListener('input', updateBrandingPreview);
-        input?.addEventListener('change', updateBrandingPreview);
-      });
-
-      document.querySelectorAll('[data-branding-device]').forEach((button) => {
-        button.addEventListener('click', () => {
-          brandingPreview.dataset.device = button.dataset.brandingDevice;
-          document.querySelectorAll('[data-branding-device]').forEach((deviceButton) => {
-            deviceButton.setAttribute('aria-pressed', String(deviceButton === button));
-          });
-        });
-      });
-      updateBrandingPreview();
-    }
   });
 });
+
+const brandingPreview = document.querySelector('[data-branding-preview]');
+if (brandingPreview) {
+  const previewBar = brandingPreview.querySelector('[data-branding-preview-bar]');
+  const previewBrand = brandingPreview.querySelector('[data-branding-preview-brand]');
+  const fieldValue = (name, fallback = '') => document.getElementById(`id_${name}`)?.value || fallback;
+  const imageFields = {
+    logo: {
+      selector: '[data-branding-preview-image]',
+      className: 'branding-preview__logo',
+      datasetKey: 'brandingPreviewImage',
+      clear: document.querySelector('[name="logo-clear"]'),
+      altField: 'logo_alt_text',
+    },
+    company_name_image: {
+      selector: '[data-branding-preview-name-image]',
+      className: 'branding-preview__name-image',
+      datasetKey: 'brandingPreviewNameImage',
+      clear: document.querySelector('[name="company_name_image-clear"]'),
+      altField: 'company_name_image_alt_text',
+    },
+  };
+
+  const getPreviewImage = (fieldName) => {
+    const config = imageFields[fieldName];
+    let image = brandingPreview.querySelector(config.selector);
+    if (!image) {
+      image = document.createElement('img');
+      image.className = config.className;
+      image.dataset[config.datasetKey] = '';
+      image.alt = '';
+      if (fieldName === 'logo') previewBrand?.prepend(image);
+      else brandingPreview.querySelector('[data-branding-preview-copy]')?.prepend(image);
+    }
+    return image;
+  };
+
+  const updateBrandingPreview = () => {
+    const companyName = fieldValue('company_name', 'Company name') || 'Company name';
+    const name = brandingPreview.querySelector('[data-branding-preview-name]');
+    const previewTagline = brandingPreview.querySelector('[data-branding-preview-tagline]');
+    if (name) name.textContent = companyName;
+
+    const mode = fieldValue('logo_display_mode', 'image_and_name');
+    const imageExists = {};
+    Object.entries(imageFields).forEach(([fieldName, config]) => {
+      const image = brandingPreview.querySelector(config.selector);
+      imageExists[fieldName] = Boolean(image?.getAttribute('src') && !config.clear?.checked);
+      if (image) {
+        image.hidden = !imageExists[fieldName]
+          || mode === 'text_only'
+          || (fieldName === 'company_name_image' && mode === 'image_only' && imageExists.logo);
+        image.alt = fieldValue(config.altField) || companyName;
+      }
+    });
+
+    const hasLogo = imageExists.logo;
+    const hasNameImage = imageExists.company_name_image;
+    const showTextName = mode === 'text_only'
+      || (!hasNameImage && (mode !== 'image_only' || !hasLogo));
+    if (name) name.hidden = !showTextName;
+    if (previewTagline) {
+      const tagline = fieldValue('tagline');
+      previewTagline.textContent = tagline;
+      previewTagline.hidden = !tagline || mode === 'image_only';
+    }
+
+    const logoImage = brandingPreview.querySelector(imageFields.logo.selector);
+    if (logoImage) {
+      logoImage.dataset.logoFit = fieldValue('logo_fit', 'contain');
+      logoImage.dataset.logoBackground = fieldValue('logo_header_background', 'transparent');
+    }
+    brandingPreview.dataset.logoDisplayMode = mode;
+    brandingPreview.dataset.hasLogo = String(hasLogo);
+    brandingPreview.dataset.hasNameImage = String(hasNameImage);
+    if (previewBrand) {
+      previewBrand.dataset.logoAlignment = fieldValue('logo_alignment', 'left');
+      previewBrand.dataset.logoVerticalAlignment = fieldValue('logo_vertical_alignment', 'center');
+    }
+    if (previewBar) {
+      previewBar.dataset.logoAlignment = fieldValue('logo_alignment', 'left');
+      const padding = Number(fieldValue('header_padding', 8));
+      previewBar.style.paddingBlock = `${Number.isFinite(padding) ? padding : 8}px`;
+    }
+
+    const setDimension = (variable, field, fallback) => {
+      const dimension = Number(fieldValue(field, fallback));
+      brandingPreview.style.setProperty(
+        variable,
+        `${Number.isFinite(dimension) ? dimension : fallback}px`,
+      );
+    };
+    setDimension('--preview-logo-width', 'logo_width', 176);
+    setDimension('--preview-logo-height', 'logo_height', 48);
+    setDimension('--preview-logo-max-width', 'logo_max_width', 320);
+    setDimension('--preview-logo-tablet-width', 'logo_tablet_width', 156);
+    setDimension('--preview-logo-tablet-height', 'logo_tablet_height', 42);
+    setDimension('--preview-logo-mobile-width', 'logo_mobile_width', 128);
+    setDimension('--preview-logo-mobile-height', 'logo_mobile_height', 36);
+    setDimension('--preview-logo-spacing', 'logo_spacing', 12);
+    brandingPreview.style.setProperty('--preview-logo-fit', fieldValue('logo_fit', 'contain') === 'cover' ? 'cover' : 'contain');
+    brandingPreview.style.setProperty(
+      '--preview-logo-vertical',
+      {top: 'flex-start', center: 'center', bottom: 'flex-end'}[
+        fieldValue('logo_vertical_alignment', 'center')
+      ] || 'center',
+    );
+  };
+
+  const setPreviewImage = (fieldName, source, alt = '') => {
+    const config = imageFields[fieldName];
+    const image = getPreviewImage(fieldName);
+    if (image.dataset.objectUrl) URL.revokeObjectURL(image.dataset.objectUrl);
+    image.dataset.objectUrl = source instanceof File ? URL.createObjectURL(source) : '';
+    image.src = image.dataset.objectUrl || source;
+    image.alt = alt;
+    if (config.clear) config.clear.checked = false;
+  };
+
+  Object.entries(imageFields).forEach(([fieldName, config]) => {
+    const input = document.getElementById(`id_${fieldName}`);
+    input?.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (file && file.type.startsWith('image/')) setPreviewImage(fieldName, file);
+      updateBrandingPreview();
+    });
+    config.clear?.addEventListener('change', updateBrandingPreview);
+  });
+
+  document.addEventListener('branding-media-selected', (event) => {
+    if (!Object.hasOwn(imageFields, event.detail?.fieldName)) return;
+    setPreviewImage(event.detail.fieldName, event.detail.url, event.detail.alt);
+    updateBrandingPreview();
+  });
+
+  [
+    'company_name', 'tagline', 'logo_alt_text', 'company_name_image_alt_text',
+    'logo_width', 'logo_height', 'logo_max_width', 'logo_tablet_width',
+    'logo_tablet_height', 'logo_mobile_width', 'logo_mobile_height',
+    'logo_display_mode', 'logo_alignment', 'logo_vertical_alignment',
+    'logo_fit', 'logo_spacing', 'logo_header_background', 'header_padding',
+  ].forEach((fieldName) => {
+    const input = document.getElementById(`id_${fieldName}`);
+    input?.addEventListener('input', updateBrandingPreview);
+    input?.addEventListener('change', updateBrandingPreview);
+  });
+
+  document.querySelectorAll('[data-branding-device]').forEach((button) => {
+    button.addEventListener('click', () => {
+      brandingPreview.dataset.device = button.dataset.brandingDevice;
+      document.querySelectorAll('[data-branding-device]').forEach((deviceButton) => {
+        deviceButton.setAttribute('aria-pressed', String(deviceButton === button));
+      });
+    });
+  });
+  updateBrandingPreview();
+}
 
 const imagePresetDefaults = {
   team: {fit: 'cover', ratio: '1-1', width: 180, height: 180, horizontal: 'center', vertical: 'top', x: 50, y: 20}

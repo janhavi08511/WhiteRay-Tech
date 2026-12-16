@@ -108,6 +108,31 @@
   background-color: var(--brand-dark);
 }
 
+.brand-name-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(var(--logo-max-width, 320px), 42vw);
+  max-height: var(--logo-responsive-height);
+  object-fit: contain;
+}
+
+.footer-brand-copy {
+  display: grid;
+  line-height: 1.15;
+}
+
+.footer-brand-copy strong {
+  font-family: var(--font-heading);
+  font-weight: 750;
+}
+
+.footer-brand-copy small {
+  margin-top: 0.22rem;
+  color: #bfd0e1;
+  font-size: 0.75rem;
+}
+
 .brand[data-logo-vertical-alignment="top"] {
   align-items: flex-start;
 }
@@ -182,6 +207,7 @@
     --logo-responsive-width: var(--logo-mobile-width);
     --logo-responsive-height: var(--logo-mobile-height);
   }
+
 }
 
 .brand-copy {
