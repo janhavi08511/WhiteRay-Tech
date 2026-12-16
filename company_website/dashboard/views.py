@@ -235,7 +235,11 @@ CRUD_MODELS = {
     'seo': (SEOSettings, ['title_suffix','default_description','default_keywords','og_image','robots_txt','page_metadata']),
     'settings': (SiteSettings, [
         'company_name', 'tagline', 'logo', 'alternative_logo', 'favicon',
-        'logo_width', 'logo_height', 'logo_display_mode', 'social_links',
+        'logo_alt_text', 'logo_width', 'logo_height', 'logo_max_width',
+        'logo_tablet_width', 'logo_tablet_height', 'logo_mobile_width',
+        'logo_mobile_height', 'logo_alignment', 'logo_vertical_alignment',
+        'logo_fit', 'logo_display_mode', 'logo_spacing',
+        'logo_header_background', 'header_padding', 'social_links',
         'icon_overrides', 'header_notice',
         'header_cta_text', 'header_cta_url', 'footer_text',
         'footer_explore_heading', 'footer_services_heading',
@@ -740,6 +744,27 @@ def _selected_manager_media(module, request, form):
         if not asset.file_type.startswith('image/'):
             form.add_error(field_name, 'Only images can be selected for this field.')
             continue
+        if module == 'settings' and field_name in ('logo', 'alternative_logo', 'favicon'):
+            extension = os.path.splitext(asset.file.name)[1].lower()
+            allowed_extensions = {
+                'logo': {'.png', '.jpg', '.jpeg', '.webp'},
+                'alternative_logo': {'.png', '.jpg', '.jpeg', '.webp'},
+                'favicon': {'.png', '.jpg', '.jpeg', '.webp', '.ico', '.gif'},
+            }[field_name]
+            if extension not in allowed_extensions:
+                supported_formats = (
+                    'PNG, JPG/JPEG, WebP, ICO, or GIF'
+                    if field_name == 'favicon'
+                    else 'PNG, JPG/JPEG, or WebP'
+                )
+                form.add_error(
+                    field_name,
+                    f'Select a {supported_formats} image. SVG logos are disabled.',
+                )
+                continue
+            if asset.size > 5 * 1024 * 1024:
+                form.add_error(field_name, 'Branding images must be 5 MB or smaller.')
+                continue
         selected[field_name] = asset
     return selected
 

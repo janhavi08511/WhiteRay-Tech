@@ -1,4 +1,5 @@
 import secrets
+from pathlib import PurePath
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -127,7 +128,19 @@ class ContactInquiryForm(forms.ModelForm):
         return submitted
 
 
+class BrandingImageInput(forms.ClearableFileInput):
+    clear_checkbox_label = 'Remove existing image'
+
+
 class SiteSettingsForm(forms.ModelForm):
+    BRANDING_SETTING_FIELDS = (
+        'logo_width', 'logo_height', 'logo_max_width',
+        'logo_tablet_width', 'logo_tablet_height',
+        'logo_mobile_width', 'logo_mobile_height',
+        'logo_display_mode', 'logo_alignment', 'logo_vertical_alignment',
+        'logo_fit', 'logo_spacing', 'logo_header_background', 'header_padding',
+    )
+
     about_highlights = forms.JSONField(
         required=False,
         widget=forms.Textarea(attrs={'rows': 14, 'spellcheck': 'false'}),
@@ -138,7 +151,12 @@ class SiteSettingsForm(forms.ModelForm):
         model = SiteSettings
         fields = [
             'company_name', 'tagline', 'logo', 'alternative_logo', 'favicon',
-            'logo_width', 'logo_height', 'logo_display_mode', 'social_links',
+            'logo_alt_text', 'logo_width', 'logo_height', 'logo_max_width',
+            'logo_tablet_width', 'logo_tablet_height',
+            'logo_mobile_width', 'logo_mobile_height',
+            'logo_alignment', 'logo_vertical_alignment', 'logo_fit',
+            'logo_display_mode', 'logo_spacing', 'logo_header_background',
+            'header_padding', 'social_links',
             'icon_overrides', 'header_notice',
             'header_cta_text', 'header_cta_url', 'footer_text',
             'footer_explore_heading', 'footer_services_heading',
@@ -168,6 +186,9 @@ class SiteSettingsForm(forms.ModelForm):
         ]
         widgets = {
             'social_links': forms.Textarea(attrs={'rows': 4}),
+            'logo': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
+            'alternative_logo': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp'}),
+            'favicon': BrandingImageInput(attrs={'accept': 'image/png,image/jpeg,image/webp,image/x-icon,image/gif'}),
             'home_cta_description': forms.Textarea(attrs={'rows': 3}),
             'product_page_description': forms.Textarea(attrs={'rows': 3}),
             'product_cta_description': forms.Textarea(attrs={'rows': 3}),
@@ -179,13 +200,54 @@ class SiteSettingsForm(forms.ModelForm):
             'team_page_description': forms.Textarea(attrs={'rows': 3}),
             'team_section_description': forms.Textarea(attrs={'rows': 3}),
         }
+        labels = {
+            'company_name': 'Company name',
+            'tagline': 'Company tagline',
+            'logo': 'Primary logo',
+            'alternative_logo': 'Secondary logo (optional)',
+            'logo_alt_text': 'Logo alternative text',
+            'logo_alignment': 'Horizontal logo alignment',
+            'logo_vertical_alignment': 'Vertical logo alignment',
+            'logo_header_background': 'Header logo background',
+            'header_padding': 'Header padding (px)',
+        }
 
     def clean_about_highlights(self):
         highlights = self.cleaned_data.get('about_highlights')
         return default_about_highlights() if highlights is None else highlights
 
+    def _clean_brand_image(self, field_name, allowed_extensions, help_text):
+        upload = self.files.get(field_name)
+        if upload and PurePath(upload.name).suffix.lower() not in allowed_extensions:
+            raise ValidationError(help_text)
+        return self.cleaned_data[field_name]
+
+    def clean_logo(self):
+        return self._clean_brand_image(
+            'logo',
+            {'.png', '.jpg', '.jpeg', '.webp'},
+            'Use a PNG, JPG/JPEG, or WebP logo. SVG uploads are disabled.',
+        )
+
+    def clean_alternative_logo(self):
+        return self._clean_brand_image(
+            'alternative_logo',
+            {'.png', '.jpg', '.jpeg', '.webp'},
+            'Use a PNG, JPG/JPEG, or WebP logo. SVG uploads are disabled.',
+        )
+
+    def clean_favicon(self):
+        return self._clean_brand_image(
+            'favicon',
+            {'.png', '.jpg', '.jpeg', '.webp', '.ico', '.gif'},
+            'Use a PNG, JPG/JPEG, WebP, ICO, or GIF favicon.',
+        )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        for field_name in self.BRANDING_SETTING_FIELDS:
+            self.fields[field_name].required = False
+
         stored_icons = self.initial.get('icon_overrides')
         if stored_icons is None and self.instance and self.instance.pk:
             stored_icons = self.instance.icon_overrides
@@ -225,6 +287,14 @@ class SiteSettingsForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        settings_model = self._meta.model
+        for field_name in self.BRANDING_SETTING_FIELDS:
+            if field_name not in self.data or cleaned_data.get(field_name) in ('', None):
+                if self.instance.pk:
+                    cleaned_data[field_name] = getattr(self.instance, field_name)
+                else:
+                    cleaned_data[field_name] = settings_model._meta.get_field(field_name).get_default()
+
         stored_icons = self.initial.get('icon_overrides')
         if stored_icons is None and self.instance and self.instance.pk:
             stored_icons = self.instance.icon_overrides

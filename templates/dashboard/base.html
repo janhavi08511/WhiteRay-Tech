@@ -24,4 +24,4 @@
 </nav></aside>
 <div class="dashboard-shell"><header class="topbar"><button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button><div>{{ request.user.username }}</div><a href="{% url 'admin_logout' %}">Logout</a></header>
 <main class="dashboard-main">{% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main></div>
-<script src="{% static 'js/dashboard.js' %}?v=icon-picker-1" defer></script></body></html>
+<script src="{% static 'js/dashboard.js' %}?v=branding-preview-1" defer></script></body></html>

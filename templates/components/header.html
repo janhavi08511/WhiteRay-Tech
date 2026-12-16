@@ -1,13 +1,13 @@
-<header class="site-header" data-site-header>
+<header class="site-header" data-site-header data-logo-alignment="{{ site.logo_alignment|default:'left' }}">
   {% if site and site.header_notice %}<div class="site-header-notice">{{ site.header_notice }}</div>{% endif %}
   <div class="header-inner container">
-    <a class="brand" href="{% url 'home' %}" aria-label="{{ brand_name|default:'WhiteRay Technologies' }} home">
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ brand_name }} home" data-logo-vertical-alignment="{{ site.logo_vertical_alignment|default:'center' }}">
       {% if site and site.logo and site.logo_display_mode != 'text_only' %}
-        <img class="brand-logo" src="{{ site.logo.url }}" alt="{{ brand_name|default:'WhiteRay Technologies' }} logo" width="{{ site.logo_width }}" height="{{ site.logo_height }}">
+        <img class="brand-logo" src="{{ site.logo.url }}" alt="{{ site.logo_alt_text|default:brand_name }}" width="{{ site.logo_width|default:176 }}" height="{{ site.logo_height|default:48 }}" data-logo-fit="{{ site.logo_fit|default:'contain' }}" data-logo-background="{{ site.logo_header_background|default:'transparent' }}">
       {% endif %}
-      {% if not site or site.logo_display_mode != 'image_only' %}
+      {% if not site or site.logo_display_mode != 'image_only' or not site.logo %}
         <span class="brand-copy">
-          <strong>{{ brand_name|default:'WhiteRay Technologies' }}</strong>
+          <strong>{{ brand_name }}</strong>
           {% if site.tagline %}<small>{{ site.tagline }}</small>{% endif %}
         </span>
       {% endif %}

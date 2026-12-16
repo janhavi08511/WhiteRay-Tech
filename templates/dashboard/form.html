@@ -24,7 +24,7 @@
   <section class="panel draft-toolbar">
     <div><strong>{% if draft.is_deleted %}Removal draft{% else %}Unpublished draft{% endif %}</strong><p>Changes here are not public until you publish them.</p></div>
     <div class="form-actions">
-      <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">Preview draft</a>
+      <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">{% if module == 'settings' %}Preview changes{% else %}Preview draft{% endif %}</a>
       {% if module == 'settings' %}
         <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=products" target="_blank" rel="noopener">Preview Products</a>
         <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}?preview_page=product-detail" target="_blank" rel="noopener">Preview Product detail</a>
@@ -38,12 +38,12 @@
       {% elif module == 'team' %}
         <a class="btn" href="{% url 'dashboard_managed_draft_preview' module=module draft_id=draft.pk %}" target="_blank" rel="noopener">Preview Team</a>
       {% endif %}
-      <form method="post" action="{% url 'dashboard_managed_draft_publish' module=module draft_id=draft.pk %}" data-confirm="{% if draft.is_deleted %}Publish this removal? The item will no longer be publicly visible.{% else %}Publish this draft to the public website?{% endif %}">{% csrf_token %}<button class="btn primary" type="submit">{% if draft.is_deleted %}Publish removal{% else %}Publish draft{% endif %}</button></form>
+      <form method="post" action="{% url 'dashboard_managed_draft_publish' module=module draft_id=draft.pk %}" data-confirm="{% if draft.is_deleted %}Publish this removal? The item will no longer be publicly visible.{% else %}Publish this draft to the public website?{% endif %}">{% csrf_token %}<button class="btn primary" type="submit">{% if draft.is_deleted %}Publish removal{% elif module == 'settings' %}Publish changes{% else %}Publish draft{% endif %}</button></form>
     </div>
   </section>
 {% endif %}
 <section class="panel">
-  <form method="post" enctype="multipart/form-data" class="cms-form"{% if module == 'team' %} data-image-preview-profile="team"{% endif %}>{% csrf_token %}
+  <form method="post" enctype="multipart/form-data" class="cms-form"{% if module == 'team' %} data-image-preview-profile="team"{% elif module == 'settings' %} data-branding-form{% endif %}>{% csrf_token %}
     {% if module == 'animated_icons' %}<p class="form-intro">Browse <a href="https://www.flaticon.com/animated-icons-most-downloaded" target="_blank" rel="noopener noreferrer">Flaticon animated icons</a>, download an animated GIF, and upload it here. Icon files are stored with this website. Enter the required creator attribution; active credits appear in the public footer.</p>{% endif %}
     {{ form.non_field_errors }}
     {% for field in form %}
@@ -52,6 +52,8 @@
       {% else %}
         {% if field.name == 'site_icon_brand_mark' %}<h2 class="form-section-heading">Site-wide icon picker</h2>{% endif %}
         {% if field.name == 'about_highlight_icon_0' %}<h2 class="form-section-heading">About highlight icons</h2>{% endif %}
+        {% if module == 'settings' and field.name == 'company_name' %}<h2 class="form-section-heading">Branding &amp; Logo Settings</h2>{% endif %}
+        {% if module == 'settings' and field.name == 'logo_width' %}<h3 class="form-section-heading">Logo Display &amp; Positioning</h3>{% endif %}
         {% if module == 'team' and field.name == 'image_preset' %}<h2 class="form-section-heading">Image display settings</h2>{% endif %}
         <div class="form-field{% if 'icon' in field.name %} form-field--icon-picker{% endif %}">
           {{ field.label_tag }}{{ field }}
@@ -81,6 +83,30 @@
             {% endif %}
           {% endif %}
         </div>
+        {% if module == 'settings' and field.name == 'logo_alt_text' %}
+          <section class="branding-preview" data-branding-preview data-device="desktop" aria-label="Live website header preview">
+            <header class="branding-preview__bar" data-branding-preview-bar>
+              <a class="branding-preview__brand" href="#" tabindex="-1" data-branding-preview-brand data-logo-alignment="left" data-logo-vertical-alignment="center">
+                {% for file_preview in file_previews %}{% if file_preview.name == 'logo' %}
+                  <img class="branding-preview__logo" src="{{ file_preview.url }}" alt="" data-branding-preview-image>
+                {% endif %}{% endfor %}
+                <span class="branding-preview__copy" data-branding-preview-copy>
+                  <strong data-branding-preview-name>{{ form.company_name.value|default:'Company name' }}</strong>
+                  <small data-branding-preview-tagline{% if not form.tagline.value %} hidden{% endif %}>{{ form.tagline.value }}</small>
+                </span>
+              </a>
+              <nav class="branding-preview__nav" aria-hidden="true"><span>Services</span><span>Products</span><span>About</span></nav>
+              <span class="branding-preview__cta" aria-hidden="true">Let’s talk</span>
+              <span class="branding-preview__menu" aria-hidden="true"><i></i><i></i><i></i></span>
+            </header>
+            <div class="branding-preview__devices" role="group" aria-label="Preview device size">
+              <button type="button" data-branding-device="desktop" aria-pressed="true">Desktop</button>
+              <button type="button" data-branding-device="tablet" aria-pressed="false">Tablet</button>
+              <button type="button" data-branding-device="mobile" aria-pressed="false">Mobile</button>
+            </div>
+            <p class="branding-preview__caption">Header preview updates as you change the branding and display settings.</p>
+          </section>
+        {% endif %}
       {% endif %}
     {% endfor %}
     <div class="form-actions"><button class="btn primary" type="submit">{% if managed_content %}Save as draft{% else %}Save{% endif %}</button></div>

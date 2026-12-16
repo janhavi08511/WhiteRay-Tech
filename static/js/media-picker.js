@@ -47,6 +47,9 @@
       const label = wrapper.querySelector('[data-selected-media-name]');
       if (label) label.textContent = `Selected: ${asset.name}`;
       if (fileInput) fileInput.value = '';
+      document.dispatchEvent(new CustomEvent('branding-media-selected', {
+        detail: {fieldName, url: asset.url, alt: asset.alt_text || asset.name},
+      }));
     } else if (activeButton.dataset.targetSelector) {
       const target = document.querySelector(activeButton.dataset.targetSelector);
       if (!target) {

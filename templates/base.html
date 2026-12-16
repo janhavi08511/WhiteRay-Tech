@@ -16,11 +16,18 @@
   {% if page_meta.keywords %}<meta name="keywords" content="{{ page_meta.keywords }}">{% endif %}
   {% if theme_preview or managed_draft_preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
-  <link rel="stylesheet" href="{% static 'css/public.css' %}?v=team-image-display-1">
+  <link rel="stylesheet" href="{% static 'css/public.css' %}?v=team-image-display-1-branding-1">
   <link rel="stylesheet" href="{% static 'css/public-components.css' %}">
   <style>:root{
-    --logo-width:{{ logo_width }}px;
-    --logo-height:{{ logo_height }}px;
+    --logo-width:{{ site.logo_width|default:176 }}px;
+    --logo-height:{{ site.logo_height|default:48 }}px;
+    --logo-max-width:{{ site.logo_max_width|default:320 }}px;
+    --logo-tablet-width:{{ site.logo_tablet_width|default:156 }}px;
+    --logo-tablet-height:{{ site.logo_tablet_height|default:42 }}px;
+    --logo-mobile-width:{{ site.logo_mobile_width|default:128 }}px;
+    --logo-mobile-height:{{ site.logo_mobile_height|default:36 }}px;
+    --logo-spacing:{{ site.logo_spacing|default:12 }}px;
+    --header-padding:{{ site.header_padding|default:8 }}px;
     {% for name, value in theme_css_variables.items %}--{{ name }}:{{ value }};
     {% endfor %}
   }</style>

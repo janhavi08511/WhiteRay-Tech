@@ -134,29 +134,107 @@ class SiteSettings(models.Model):
         ('image_only', 'Image only'),
         ('text_only', 'Text only'),
     ]
+    LOGO_FIT_CHOICES = [
+        ('contain', 'Contain (no crop)'),
+        ('cover', 'Cover'),
+        ('original', 'Original proportions'),
+    ]
+    LOGO_ALIGNMENT_CHOICES = [
+        ('left', 'Left'),
+        ('center', 'Center'),
+        ('right', 'Right'),
+    ]
+    LOGO_VERTICAL_ALIGNMENT_CHOICES = [
+        ('top', 'Top'),
+        ('center', 'Center'),
+        ('bottom', 'Bottom'),
+    ]
+    LOGO_BACKGROUND_CHOICES = [
+        ('transparent', 'Transparent'),
+        ('light', 'Light'),
+        ('dark', 'Dark'),
+    ]
 
     company_name = models.CharField(max_length=160, default='WhiteRay Technologies', blank=True)
     tagline = models.CharField(max_length=220, blank=True)
     logo = models.ImageField(
         upload_to='brand/',
         blank=True,
+        help_text='PNG, JPG/JPEG, or WebP, up to 5 MB. SVG is not accepted.',
     )
     alternative_logo = models.ImageField(
         upload_to='brand/',
         blank=True,
+        help_text='Optional footer logo: PNG, JPG/JPEG, or WebP, up to 5 MB. SVG is not accepted.',
     )
     favicon = models.ImageField(
         upload_to='brand/',
         blank=True,
     )
+    logo_alt_text = models.CharField(
+        max_length=200,
+        blank=True,
+        help_text='Accessible description for the logo. Defaults to the company name.',
+    )
     logo_width = models.PositiveSmallIntegerField(
-        default=176, validators=[MinValueValidator(40), MaxValueValidator(320)]
+        default=176,
+        validators=[MinValueValidator(40), MaxValueValidator(320)],
+        verbose_name='Desktop logo width',
     )
     logo_height = models.PositiveSmallIntegerField(
-        default=48, validators=[MinValueValidator(20), MaxValueValidator(120)]
+        default=48,
+        validators=[MinValueValidator(20), MaxValueValidator(120)],
+        verbose_name='Desktop logo height',
+    )
+    logo_max_width = models.PositiveSmallIntegerField(
+        default=320,
+        validators=[MinValueValidator(40), MaxValueValidator(640)],
+    )
+    logo_tablet_width = models.PositiveSmallIntegerField(
+        default=156,
+        validators=[MinValueValidator(40), MaxValueValidator(320)],
+    )
+    logo_tablet_height = models.PositiveSmallIntegerField(
+        default=42,
+        validators=[MinValueValidator(20), MaxValueValidator(120)],
+    )
+    logo_mobile_width = models.PositiveSmallIntegerField(
+        default=128,
+        validators=[MinValueValidator(40), MaxValueValidator(280)],
+    )
+    logo_mobile_height = models.PositiveSmallIntegerField(
+        default=36,
+        validators=[MinValueValidator(20), MaxValueValidator(100)],
     )
     logo_display_mode = models.CharField(
         max_length=20, choices=LOGO_DISPLAY_CHOICES, default='image_and_name'
+    )
+    logo_alignment = models.CharField(
+        max_length=6,
+        choices=LOGO_ALIGNMENT_CHOICES,
+        default='left',
+        help_text='Horizontal position of the brand within the desktop header.',
+    )
+    logo_vertical_alignment = models.CharField(
+        max_length=6,
+        choices=LOGO_VERTICAL_ALIGNMENT_CHOICES,
+        default='center',
+    )
+    logo_fit = models.CharField(max_length=8, choices=LOGO_FIT_CHOICES, default='contain')
+    logo_spacing = models.PositiveSmallIntegerField(
+        default=12,
+        validators=[MinValueValidator(0), MaxValueValidator(64)],
+        help_text='Space in pixels between the logo image and company text.',
+    )
+    logo_header_background = models.CharField(
+        max_length=12,
+        choices=LOGO_BACKGROUND_CHOICES,
+        default='transparent',
+    )
+    header_padding = models.PositiveSmallIntegerField(
+        default=8,
+        validators=[MinValueValidator(0), MaxValueValidator(80)],
+        help_text='Vertical header padding in pixels.',
     )
     contact_email = models.EmailField(blank=True)
     phone_number = models.CharField(max_length=40, blank=True)

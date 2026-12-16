@@ -107,6 +107,92 @@ class ContactInquiryTests(TestCase):
         self.assertEqual(ContactInquiry.objects.count(), 0)
         self.assertContains(response, 'The verification answer is incorrect.')
 
+    def test_header_and_footer_render_configured_branding(self):
+        SiteSettings.objects.create(
+            company_name='Northstar Systems',
+            tagline='Technology with purpose',
+            logo='brand/northstar-primary.png',
+            alternative_logo='brand/northstar-footer.webp',
+            logo_alt_text='Northstar company mark',
+            logo_width=230,
+            logo_height=58,
+            logo_max_width=300,
+            logo_tablet_width=148,
+            logo_tablet_height=40,
+            logo_mobile_width=120,
+            logo_mobile_height=34,
+            logo_alignment='center',
+            logo_vertical_alignment='top',
+            logo_fit='cover',
+            logo_header_background='dark',
+            logo_spacing=16,
+            header_padding=14,
+        )
+
+        response = self.client.get('/about/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'src="/media/brand/northstar-primary.png"')
+        self.assertContains(response, 'src="/media/brand/northstar-footer.webp"')
+        self.assertContains(response, 'alt="Northstar company mark"')
+        self.assertContains(response, 'data-logo-alignment="center"')
+        self.assertContains(response, 'data-logo-fit="cover"')
+        self.assertContains(response, 'data-logo-background="dark"')
+        self.assertContains(response, 'Northstar Systems')
+        self.assertContains(response, 'Technology with purpose')
+        self.assertContains(response, '--logo-tablet-width:148px')
+        self.assertContains(response, '--header-padding:14px')
+
+    def test_header_and_footer_fall_back_to_company_name_without_logo(self):
+        SiteSettings.objects.create(
+            company_name='Text-only brand',
+            logo_display_mode='image_only',
+        )
+
+        response = self.client.get('/about/')
+
+        self.assertContains(response, '<strong>Text-only brand</strong>')
+        self.assertNotContains(response, 'class="brand-logo"')
+
+    def test_branding_form_preserves_settings_omitted_from_older_posts(self):
+        settings = SiteSettings.objects.create(
+            logo_fit='cover',
+            logo_tablet_width=204,
+            logo_alignment='right',
+        )
+        form = SiteSettingsForm(
+            data={
+                'logo_width': '176',
+                'logo_height': '48',
+                'logo_display_mode': 'image_and_name',
+            },
+            instance=settings,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data['logo_fit'], 'cover')
+        self.assertEqual(form.cleaned_data['logo_tablet_width'], 204)
+        self.assertEqual(form.cleaned_data['logo_alignment'], 'right')
+
+    def test_brand_logo_form_rejects_svg_uploads(self):
+        form = SiteSettingsForm(
+            data={
+                'logo_width': '176',
+                'logo_height': '48',
+                'logo_display_mode': 'image_and_name',
+            },
+            files={
+                'logo': SimpleUploadedFile(
+                    'company-logo.svg',
+                    b'<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                    content_type='image/svg+xml',
+                ),
+            },
+        )
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('logo', form.errors)
+
     def test_header_cta_rejects_non_web_url_schemes(self):
         unsafe = SiteSettingsForm(data={
             'header_cta_text': 'Open',

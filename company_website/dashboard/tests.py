@@ -1049,7 +1049,10 @@ class DashboardModuleTests(TestCase):
 
     def test_site_page_content_draft_previews_and_publishes_products_and_services(self):
         self.client.force_login(self.admin)
-        site = SiteSettings.objects.create(company_name='Published settings')
+        site = SiteSettings.objects.create(
+            company_name='Published settings',
+            logo='brand/published-logo.png',
+        )
         Product.objects.create(
             name='Preview product',
             slug='preview-product',
@@ -1072,9 +1075,22 @@ class DashboardModuleTests(TestCase):
         )
         data = {
             'company_name': 'Draft settings',
+            'tagline': 'Draft company tagline',
+            'logo_alt_text': 'Draft company logo',
             'logo_width': '176',
             'logo_height': '48',
+            'logo_max_width': '300',
+            'logo_tablet_width': '144',
+            'logo_tablet_height': '40',
+            'logo_mobile_width': '118',
+            'logo_mobile_height': '34',
+            'logo_alignment': 'center',
+            'logo_vertical_alignment': 'top',
+            'logo_fit': 'contain',
             'logo_display_mode': 'image_and_name',
+            'logo_spacing': '18',
+            'logo_header_background': 'light',
+            'header_padding': '12',
             'home_cta_visible': 'on',
             'product_page_hero_visible': 'on',
             'product_page_heading': 'Draft Products Heading',
@@ -1113,6 +1129,10 @@ class DashboardModuleTests(TestCase):
 
         edit_form = self.client.get(reverse('dashboard_edit', args=['settings', site.pk]))
         self.assertContains(edit_form, 'data-icon-picker="true"')
+        self.assertContains(edit_form, 'Branding &amp; Logo Settings')
+        self.assertContains(edit_form, 'data-branding-preview')
+        self.assertContains(edit_form, 'data-branding-device="mobile"')
+        self.assertContains(edit_form, 'name="logo-clear"')
 
         response = self.client.post(
             reverse('dashboard_edit', args=['settings', site.pk]),
@@ -1126,11 +1146,16 @@ class DashboardModuleTests(TestCase):
         self.assertEqual(draft.payload['icon_overrides']['arrow_right'], '✧')
         self.assertEqual(draft.payload['icon_overrides']['process_one'], '🚀')
         self.assertEqual(draft.payload['about_highlights'][0]['icon'], '☼')
+        self.assertEqual(draft.payload['logo_alignment'], 'center')
+        self.assertEqual(draft.payload['logo_tablet_width'], 144)
+        self.assertEqual(draft.payload['logo_alt_text'], 'Draft company logo')
         edit_response = self.client.get(reverse(
             'dashboard_managed_draft_edit',
             args=['settings', draft.pk],
         ))
         self.assertContains(edit_response, 'Preview Products')
+        self.assertContains(edit_response, 'Preview changes')
+        self.assertContains(edit_response, 'Publish changes')
         self.assertContains(edit_response, 'Preview Services')
         self.assertContains(edit_response, 'Preview About')
         self.assertContains(edit_response, 'Preview Team')
@@ -1166,6 +1191,9 @@ class DashboardModuleTests(TestCase):
         self.assertContains(about_preview, 'Draft About Heading')
         self.assertContains(about_preview, 'Draft About Partner')
         self.assertContains(about_preview, 'Draft highlight')
+        self.assertContains(about_preview, 'data-logo-alignment="center"')
+        self.assertContains(about_preview, 'Draft company logo')
+        self.assertContains(about_preview, 'Draft company tagline')
         self.assertContains(team_preview, 'Draft Team Heading')
         self.assertContains(team_preview, 'Draft Team Cards Heading')
         self.assertNotContains(self.client.get('/products/'), 'Draft Products Heading')
