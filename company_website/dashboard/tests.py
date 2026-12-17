@@ -73,7 +73,18 @@ class DashboardModuleTests(TestCase):
         self.assertNotContains(response, 'Animated Icons')
         self.assertNotContains(response, 'Navigation Manager')
         self.assertNotContains(response, 'Content Manager')
+        self.assertNotContains(response, 'Theme Settings')
+        self.assertNotContains(response, 'SEO Manager')
         self.assertContains(response, 'Contact Manager')
+
+        settings_form = self.client.get(
+            reverse('dashboard_create', args=['settings']),
+        )
+
+        self.assertEqual(settings_form.status_code, 200)
+        self.assertContains(settings_form, 'Footer Logo Display')
+        self.assertContains(settings_form, 'Footer logo width (px)')
+        self.assertContains(settings_form, 'Footer logo background')
 
     def test_new_page_is_added_to_the_end_of_the_navigation(self):
         self.client.force_login(self.admin)

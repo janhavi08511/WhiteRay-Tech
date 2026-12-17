@@ -54,6 +54,7 @@
         {% if field.name == 'about_highlight_icon_0' %}<h2 class="form-section-heading">About highlight icons</h2>{% endif %}
         {% if module == 'settings' and field.name == 'company_name' %}<h2 class="form-section-heading">Branding &amp; Logo Settings</h2>{% endif %}
         {% if module == 'settings' and field.name == 'logo_width' %}<h3 class="form-section-heading">Logo Display &amp; Positioning</h3>{% endif %}
+        {% if module == 'settings' and field.name == 'footer_logo_width' %}<h3 class="form-section-heading">Footer Logo Display</h3>{% endif %}
         {% if module == 'team' and field.name == 'image_preset' %}<h2 class="form-section-heading">Image display settings</h2>{% endif %}
         <div class="form-field{% if 'icon' in field.name %} form-field--icon-picker{% endif %}">
           {{ field.label_tag }}{{ field }}

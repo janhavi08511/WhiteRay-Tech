@@ -98,6 +98,12 @@
   object-fit: contain;
 }
 
+.brand--footer .brand-logo {
+  width: var(--footer-logo-width);
+  height: var(--footer-logo-height);
+  max-width: min(var(--footer-logo-width), 40vw);
+}
+
 .brand-logo[data-logo-background="light"] {
   border-radius: 0.25rem;
   background-color: #fff;
@@ -2222,7 +2228,19 @@ html[data-gradients="false"] .hero::before {
   display: inline-grid;
   padding: 0.4rem 0.6rem;
   border-radius: 0.5rem;
-  background: #fff;
+}
+
+.footer-logo-backdrop[data-logo-background="transparent"],
+.brand-logo[data-logo-background="transparent"] {
+  background-color: transparent;
+}
+
+.footer-logo-backdrop[data-logo-background="light"] {
+  background-color: #fff;
+}
+
+.footer-logo-backdrop[data-logo-background="dark"] {
+  background-color: var(--brand-dark);
 }
 
 .footer-links,

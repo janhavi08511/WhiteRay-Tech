@@ -138,7 +138,9 @@ class SiteSettingsForm(forms.ModelForm):
         'logo_tablet_width', 'logo_tablet_height',
         'logo_mobile_width', 'logo_mobile_height',
         'logo_display_mode', 'logo_alignment', 'logo_vertical_alignment',
-        'logo_fit', 'logo_spacing', 'logo_header_background', 'header_padding',
+        'logo_fit', 'logo_spacing', 'logo_header_background',
+        'footer_logo_width', 'footer_logo_height', 'footer_logo_background',
+        'header_padding',
     )
     BRANDING_TEXT_FIELDS = ('company_name_image_alt_text',)
 
@@ -158,6 +160,7 @@ class SiteSettingsForm(forms.ModelForm):
             'logo_mobile_width', 'logo_mobile_height',
             'logo_alignment', 'logo_vertical_alignment', 'logo_fit',
             'logo_display_mode', 'logo_spacing', 'logo_header_background',
+            'footer_logo_width', 'footer_logo_height', 'footer_logo_background',
             'header_padding', 'social_links',
             'icon_overrides', 'header_notice',
             'header_cta_text', 'header_cta_url', 'footer_text',
@@ -214,6 +217,7 @@ class SiteSettingsForm(forms.ModelForm):
             'logo_alignment': 'Horizontal logo alignment',
             'logo_vertical_alignment': 'Vertical logo alignment',
             'logo_header_background': 'Header logo background',
+            'footer_logo_background': 'Footer logo background',
             'header_padding': 'Header padding (px)',
         }
 

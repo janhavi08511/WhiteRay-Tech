@@ -241,6 +241,27 @@ class SiteSettings(models.Model):
         choices=LOGO_BACKGROUND_CHOICES,
         default='transparent',
     )
+    footer_logo_width = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(40), MaxValueValidator(320)],
+        verbose_name='Footer logo width (px)',
+        help_text='Leave blank to use the header logo width.',
+    )
+    footer_logo_height = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(20), MaxValueValidator(120)],
+        verbose_name='Footer logo height (px)',
+        help_text='Leave blank to use the header logo height.',
+    )
+    footer_logo_background = models.CharField(
+        max_length=12,
+        choices=LOGO_BACKGROUND_CHOICES,
+        blank=True,
+        default='',
+        help_text='Choose transparent, light, or dark. Leave blank to keep the current footer background behavior.',
+    )
     header_padding = models.PositiveSmallIntegerField(
         default=8,
         validators=[MinValueValidator(0), MaxValueValidator(80)],

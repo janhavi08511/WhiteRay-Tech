@@ -1,11 +1,11 @@
 <footer class="site-footer footer--{{ theme.footer_layout_style|default:'multi_column' }}">
   <div class="footer-grid container">
     <div class="footer-brand">
-      <a class="brand brand--footer" href="{% url 'home' %}" data-home-section="top" data-logo-vertical-alignment="{{ site.logo_vertical_alignment|default:'center' }}">
+      <a class="brand brand--footer" href="{% url 'home' %}" data-home-section="top" data-logo-vertical-alignment="{{ site.logo_vertical_alignment|default:'center' }}" style="--footer-logo-width:{{ site.footer_logo_width|default:site.logo_width|default:176 }}px;--footer-logo-height:{{ site.footer_logo_height|default:site.logo_height|default:48 }}px">
         {% if site and site.logo_display_mode != 'text_only' and site.alternative_logo %}
-          <img class="brand-logo" src="{{ site.alternative_logo.url }}" alt="{{ site.logo_alt_text|default:brand_name }}" width="{{ site.logo_width|default:176 }}" height="{{ site.logo_height|default:48 }}" data-logo-fit="{{ site.logo_fit|default:'contain' }}" data-logo-background="{{ site.logo_header_background|default:'transparent' }}" loading="lazy">
+          <img class="brand-logo" src="{{ site.alternative_logo.url }}" alt="{{ site.logo_alt_text|default:brand_name }}" width="{{ site.footer_logo_width|default:site.logo_width|default:176 }}" height="{{ site.footer_logo_height|default:site.logo_height|default:48 }}" data-logo-fit="{{ site.logo_fit|default:'contain' }}" data-logo-background="{{ site.footer_logo_background|default:site.logo_header_background|default:'transparent' }}" loading="lazy">
         {% elif site and site.logo_display_mode != 'text_only' and site.logo %}
-          <span class="footer-logo-backdrop"><img class="brand-logo" src="{{ site.logo.url }}" alt="{{ site.logo_alt_text|default:brand_name }}" width="{{ site.logo_width|default:176 }}" height="{{ site.logo_height|default:48 }}" data-logo-fit="{{ site.logo_fit|default:'contain' }}" data-logo-background="{{ site.logo_header_background|default:'transparent' }}" loading="lazy"></span>
+          <span class="footer-logo-backdrop" data-logo-background="{{ site.footer_logo_background|default:'light' }}"><img class="brand-logo" src="{{ site.logo.url }}" alt="{{ site.logo_alt_text|default:brand_name }}" width="{{ site.footer_logo_width|default:site.logo_width|default:176 }}" height="{{ site.footer_logo_height|default:site.logo_height|default:48 }}" data-logo-fit="{{ site.logo_fit|default:'contain' }}" data-logo-background="{{ site.footer_logo_background|default:'light' }}" loading="lazy"></span>
         {% endif %}
         {% if not site or site.logo_display_mode != 'image_only' or not site.logo and not site.alternative_logo %}
           <span class="footer-brand-copy">

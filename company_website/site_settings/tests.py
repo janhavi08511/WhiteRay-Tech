@@ -125,6 +125,9 @@ class ContactInquiryTests(TestCase):
             logo_vertical_alignment='top',
             logo_fit='cover',
             logo_header_background='dark',
+            footer_logo_width=194,
+            footer_logo_height=56,
+            footer_logo_background='transparent',
             logo_spacing=16,
             header_padding=14,
         )
@@ -138,6 +141,12 @@ class ContactInquiryTests(TestCase):
         self.assertContains(response, 'data-logo-alignment="center"')
         self.assertContains(response, 'data-logo-fit="cover"')
         self.assertContains(response, 'data-logo-background="dark"')
+        self.assertContains(response, 'data-logo-background="transparent"')
+        self.assertContains(response, 'width="194" height="56"')
+        self.assertContains(
+            response,
+            '--footer-logo-width:194px;--footer-logo-height:56px',
+        )
         self.assertContains(response, 'Northstar Systems')
         self.assertContains(response, 'Technology with purpose')
         self.assertContains(response, '--logo-tablet-width:148px')
@@ -212,6 +221,22 @@ class ContactInquiryTests(TestCase):
             form.cleaned_data['company_name_image_alt_text'],
             'Stored wordmark alt text',
         )
+
+    def test_branding_form_accepts_footer_logo_size_and_background_settings(self):
+        form = SiteSettingsForm(data={
+            'logo_width': 176,
+            'logo_height': 48,
+            'logo_display_mode': 'image_and_name',
+            'footer_logo_width': 194,
+            'footer_logo_height': 56,
+            'footer_logo_background': 'transparent',
+        })
+
+        self.assertTrue(form.is_valid(), form.errors)
+        settings = form.save(commit=False)
+        self.assertEqual(settings.footer_logo_width, 194)
+        self.assertEqual(settings.footer_logo_height, 56)
+        self.assertEqual(settings.footer_logo_background, 'transparent')
 
     def test_brand_logo_form_rejects_svg_uploads(self):
         form = SiteSettingsForm(
