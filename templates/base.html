@@ -15,9 +15,9 @@
   {% if seo_settings and seo_settings.og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ seo_settings.og_image.url }}">{% endif %}
   {% if page_meta.keywords %}<meta name="keywords" content="{{ page_meta.keywords }}">{% endif %}
   {% if theme_preview or managed_draft_preview %}<meta name="robots" content="noindex,nofollow">{% endif %}
-  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
-  <link rel="stylesheet" href="{% static 'css/public.css' %}?v=team-image-display-1-branding-1">
-  <link rel="stylesheet" href="{% static 'css/public-components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=motion-atmosphere-1">
+  <link rel="stylesheet" href="{% static 'css/public.css' %}?v=animation-system-4">
+  <link rel="stylesheet" href="{% static 'css/public-components.css' %}?v=motion-atmosphere-1">
   <style>:root{
     --logo-width:{{ site.logo_width|default:176 }}px;
     --logo-height:{{ site.logo_height|default:48 }}px;
@@ -53,6 +53,6 @@
     {% block content %}{% endblock %}
   </main>
   {% include 'components/footer.html' %}
-  <script src="{% static 'js/public.js' %}?v=home-section-navigation-1" defer></script>
+  <script src="{% static 'js/public.js' %}?v=animation-system-2" defer></script>
 </body>
 </html>

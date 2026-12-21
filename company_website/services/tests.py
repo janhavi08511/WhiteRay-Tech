@@ -34,8 +34,10 @@ class ServiceListTests(TestCase):
         self.assertContains(response, service.title)
         self.assertContains(
             response,
-            'class="service-feature-card__link" href="/contact/">Explore service',
+            'class="service-feature-card__link" href="/contact/">Learn more',
         )
+        self.assertContains(response, 'service-feature-card__features')
+        self.assertContains(response, 'service-feature-card__accent')
         self.assertContains(response, 'Test process step')
         self.assertNotContains(response, 'Unpublished step')
 

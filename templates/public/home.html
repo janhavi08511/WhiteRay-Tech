@@ -81,7 +81,7 @@
   {% endif %}
 
   {% if articles %}
-    <section class="section">
+    <section class="section section--dark home-articles">
       <div class="section-heading"><p class="eyebrow">Insights</p><h2>Latest thinking</h2></div>
       <div class="card-grid">
         {% for article in articles %}
@@ -141,7 +141,7 @@
     {% include 'components/home-team-section.html' %}
   {% endif %}
   {% if articles %}
-    <section class="section">
+    <section class="section section--dark home-articles">
       <div class="section-heading"><p class="eyebrow">Insights</p><h2>Latest thinking</h2></div>
       <div class="card-grid">{% for article in articles %}<article class="card article-card">{% if article.featured_image %}<img class="article-thumb" src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">{% endif %}<p class="eyebrow">{{ article.category|default:'Article' }}</p><h3>{{ article.title }}</h3><p>{{ article.excerpt }}</p><a class="card-link" href="{% url 'content_detail' article.slug %}">Read article <span aria-hidden="true">{{ site_icons.external_link }}</span></a></article>{% endfor %}</div>
       <p class="section-action"><a class="btn btn-secondary" href="{% url 'content_list' %}">All insights</a></p>

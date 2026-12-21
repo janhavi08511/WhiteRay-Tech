@@ -39,7 +39,7 @@
       {% empty %}
         <a href="{% url 'home' %}" data-home-section="top" {% if request.path == '/' %}aria-current="page"{% endif %}>Home</a>
         <a href="{% url 'service_list' %}" data-home-section="services" {% if request.path == '/services/' %}aria-current="page"{% endif %}>Services</a>
-        <a href="{% url 'product_list' %}" data-home-section="products" {% if request.path == '/products/' %}aria-current="page"{% endif %}>Projects</a>
+        <a href="{% url 'product_list' %}" data-home-section="products" {% if request.path == '/products/' %}aria-current="page"{% endif %}>Products</a>
         <a href="{% url 'about' %}" data-home-section="about" {% if request.path == '/about/' %}aria-current="page"{% endif %}>About</a>
         <a href="{% url 'team' %}" data-home-section="team" {% if request.path == '/team/' %}aria-current="page"{% endif %}>Team</a>
         <a href="{% url 'content_list' %}" {% if request.path == '/content/' %}aria-current="page"{% endif %}>Insights</a>

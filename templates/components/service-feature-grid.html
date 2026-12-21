@@ -6,6 +6,8 @@
       {% else %}
         <div class="service-feature-card__background service-feature-card__background--abstract" aria-hidden="true"></div>
       {% endif %}
+      <span class="service-feature-card__glow" aria-hidden="true"></span>
+      <span class="service-feature-card__accent" aria-hidden="true"></span>
       <div class="service-feature-card__content">
         <div class="service-feature-card__icon" aria-hidden="true">
           {% include 'components/service-icon.html' with service=service %}
@@ -14,10 +16,12 @@
         <p class="service-feature-card__description">{{ service.short_description }}</p>
         {% if service.features %}
           <ul class="service-feature-card__features">
-            {% for feature in service.features|slice:':3' %}<li>{{ feature }}</li>{% endfor %}
+            {% for feature in service.features|slice:':3' %}
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16 9"></path></svg><span>{{ feature }}</span></li>
+            {% endfor %}
           </ul>
         {% endif %}
-        <a class="service-feature-card__link" href="/contact/">Explore service <span aria-hidden="true">{{ site_icons.external_link }}</span></a>
+        <a class="service-feature-card__link" href="/contact/">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a>
       </div>
     </article>
   {% empty %}

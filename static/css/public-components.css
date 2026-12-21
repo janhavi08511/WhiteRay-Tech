@@ -1,10 +1,23 @@
 /* Content-specific public components */
 .home-intro {
-  max-width: 930px;
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
-  color: var(--text-secondary);
+  width: 100%;
+  max-width: none;
+  padding: clamp(2.5rem, 5vw, 4.5rem) max(var(--container-padding), calc((100% - var(--content-width)) / 2));
+  background:
+    radial-gradient(ellipse at 18% 45%, rgb(6 182 212 / 12%), transparent 34rem),
+    linear-gradient(145deg, #08152f, #101c3b 58%, #09152f);
+  color: #c1cce0;
   font-size: clamp(1.05rem, 1.8vw, 1.22rem);
   text-align: center;
+}
+
+.home-intro > * {
+  max-width: 930px;
+  margin-inline: auto;
+}
+
+.home-intro p {
+  color: #c1cce0;
 }
 
 .section-action {
@@ -23,8 +36,10 @@
 }
 
 .stats-section {
-  border-block: 1px solid var(--border-color);
-  background: var(--surface-soft);
+  border-block: 1px solid rgb(67 213 244 / 20%);
+  background:
+    radial-gradient(ellipse at 12% 50%, rgb(6 182 212 / 11%), transparent 38rem),
+    linear-gradient(145deg, #08152f, #101c3b 58%, #09152f);
 }
 
 .stats-grid {
@@ -39,20 +54,39 @@
   align-content: center;
   gap: 0.3rem;
   padding: 1.25rem;
-  border-left: 3px solid var(--brand-sky);
-  background: var(--surface);
+  border: 1px solid rgb(77 188 232 / 20%);
+  border-left: 3px solid #06b6d4;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, rgb(33 54 86 / 90%), rgb(20 31 56 / 88%));
+  box-shadow: 0 14px 36px rgb(0 0 0 / 20%);
+  transition: transform 500ms ease, border-color 500ms ease, box-shadow 500ms ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-8px) scale(1.015);
+  border-color: rgb(103 232 249 / 54%);
+  box-shadow: 0 22px 48px rgb(0 0 0 / 30%), 0 0 24px rgb(34 211 238 / 12%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .stat-card:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 .stat-card strong {
-  color: var(--brand-deep);
+  color: #72dcff;
   font-family: var(--font-heading);
   font-size: clamp(1.7rem, 3.5vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.05em;
+  text-shadow: 0 0 20px rgb(34 211 238 / 28%);
 }
 
 .stat-card span {
-  color: var(--text-secondary);
+  color: #d3dced;
   font-size: 0.9rem;
   font-weight: 650;
 }

@@ -140,6 +140,7 @@ DEFAULT_CSRF_ORIGINS = [
     "https://whiteray-tech.onrender.com",
     "https://whiteraystech.in",
     "https://www.whiteraystech.in",
+    "https://white-ray-tech.vercel.app/"
 ]
 
 

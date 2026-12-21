@@ -15,6 +15,20 @@ New CMS uploads are stored in Cloudinary. Existing files on Render's ephemeral
 filesystem are not moved automatically; restore them from a backup or upload
 them again through the CMS after configuring Cloudinary.
 
+## Activity log retention
+
+Activity logs older than 30 days can be removed with:
+
+```text
+python manage.py cleanup_activity_logs
+```
+
+To keep logs pruned automatically on Render, create a Cron Job using the same
+repository, branch, environment variables, and database as the web service.
+Set its command to `python manage.py cleanup_activity_logs` and schedule it to
+run daily (for example, `0 3 * * *`, in UTC). For other hosts, schedule the
+same management command to run daily using that provider's scheduler.
+
 ## Vercel
 
 Vercel detects the root `manage.py` and the configured WSGI application, so a

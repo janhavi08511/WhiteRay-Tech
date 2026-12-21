@@ -167,24 +167,68 @@
   });
 
   if ('IntersectionObserver' in window && !reduceMotion && animationEnabled) {
-    const revealTargets = [...document.querySelectorAll('.card, .section-heading, .hero-visual, .stat-card')]
-      .filter((element) => !element.closest('.dynamic-section'));
+    const revealSelector = [
+      '.card',
+      '.section-heading',
+      '.hero-visual',
+      '.stat-card',
+      '.service-feature-card',
+      '.product-showcase-card',
+      '.team-member-card',
+      '.about-highlight-card',
+      '.testimonial-card',
+      '.relationship-card',
+      '.contact-info-card',
+      '.contact-form-card',
+      '.contact-page-hero__content',
+      '.team-section__heading',
+      '.relationship-section__heading',
+      '.services-page-hero__content',
+      '.products-page-hero__content',
+      '.showcase-cta__panel',
+      '.about-overview__grid',
+      '.home-intro',
+    ].join(', ');
+    const revealTargets = new Set([...document.querySelectorAll(revealSelector)]
+      .filter((element) => !element.closest('.dynamic-section')));
     document.querySelectorAll('[data-animate]').forEach((section) => {
       section.dataset.reveal = '';
-      section.style.setProperty('--animation-duration', `${section.dataset.animationDuration || 450}ms`);
-      section.style.setProperty('--animation-delay', `${section.dataset.animationDelay || 0}ms`);
+      const duration = Number(section.dataset.animationDuration) || 450;
+      const baseDelay = Number(section.dataset.animationDelay) || 0;
+      const stagger = Number(section.dataset.stagger) || 0;
+      section.style.setProperty('--animation-duration', `${duration}ms`);
+      section.style.setProperty('--animation-delay', `${baseDelay}ms`);
       const children = [...section.querySelectorAll('[data-component-card]')];
       children.forEach((child, index) => {
         child.dataset.reveal = '';
         child.dataset.animate = section.dataset.animate;
-        child.style.setProperty('--animation-duration', `${section.dataset.animationDuration || 450}ms`);
-        const delay = Number(section.dataset.animationDelay) + index * Number(section.dataset.stagger || 0);
+        child.style.setProperty('--animation-duration', `${duration}ms`);
+        const delay = baseDelay + index * stagger;
         child.style.setProperty('--animation-delay', `${delay}ms`);
-        revealTargets.push(child);
+        revealTargets.add(child);
       });
-      revealTargets.push(section);
+      revealTargets.add(section);
     });
-    revealTargets.forEach((element) => element.setAttribute('data-reveal', ''));
+    const targets = [...revealTargets];
+    targets.forEach((element) => {
+      element.dataset.reveal = '';
+      if (element.style.getPropertyValue('--animation-delay')) return;
+      const cardSelector = element.matches('.service-feature-card')
+        ? '.service-feature-card'
+        : element.matches('.product-showcase-card')
+          ? '.product-showcase-card'
+          : null;
+      const siblingSelector = cardSelector || revealSelector;
+      const siblings = [...(element.parentElement?.children || [])]
+        .filter((sibling) => sibling.matches(siblingSelector));
+      const index = siblings.indexOf(element);
+      if (index > 0) {
+        const delay = cardSelector
+          ? 50 + index * 100
+          : Math.min(index * 80, 400);
+        element.style.setProperty('--animation-delay', `${delay}ms`);
+      }
+    });
     document.documentElement.classList.add('motion-ready');
     const observer = new IntersectionObserver((entries, currentObserver) => {
       entries.forEach((entry) => {
@@ -194,6 +238,6 @@
         }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
-    revealTargets.forEach((element) => observer.observe(element));
+    targets.forEach((element) => observer.observe(element));
   }
 })();
