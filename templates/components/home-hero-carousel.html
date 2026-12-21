@@ -4,6 +4,13 @@
       <article class="home-carousel-slide{% if forloop.first %} is-active{% endif %}" data-carousel-slide role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"{% if not forloop.first %} inert{% endif %}>
         <img class="home-carousel-image" src="{{ slide.image.url }}" alt="" aria-hidden="true"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
         <div class="home-carousel-overlay"></div>
+        <div class="home-carousel-particles" aria-hidden="true">
+          <span class="home-carousel-particle"></span>
+          <span class="home-carousel-particle"></span>
+          <span class="home-carousel-particle"></span>
+          <span class="home-carousel-particle"></span>
+          <span class="home-carousel-particle"></span>
+        </div>
         <div class="home-carousel-content container">
           {% if slide.subtitle %}<p class="eyebrow home-carousel-badge">{{ slide.subtitle }}</p>{% endif %}
           {% if forloop.first %}<h1>{{ slide.heading }}</h1>{% else %}<h2>{{ slide.heading }}</h2>{% endif %}

@@ -166,20 +166,64 @@
     start();
   });
 
+  const interactionCardSelector = [
+    '.card',
+    '.stat-card',
+    '.home-carousel-stat',
+    '.slide-card',
+    '.service-feature-card',
+    '.product-showcase-card',
+    '.team-member-card',
+    '.about-partner-card',
+    '.about-metric-card',
+    '.about-highlight-card',
+    '.about-detail-card',
+    '.testimonial-card',
+    '.relationship-card',
+    '.contact-info-card',
+    '.contact-form-card',
+    '.service-benefit-card',
+    '.process-showcase__card',
+    '.process-card',
+    '.timeline-card',
+    '.component-card',
+  ].join(', ');
+  document.querySelectorAll(interactionCardSelector).forEach((card) => {
+    card.dataset.cardInteraction = 'true';
+    if (card.matches('.service-feature-card, .product-showcase-card')) return;
+    if (card.firstElementChild?.classList.contains('card-interaction-sweep')) return;
+    const sweep = document.createElement('span');
+    sweep.className = 'card-interaction-sweep';
+    sweep.setAttribute('aria-hidden', 'true');
+    card.prepend(sweep);
+  });
+
   if ('IntersectionObserver' in window && !reduceMotion && animationEnabled) {
-    const revealSelector = [
+    const revealCardSelector = [
       '.card',
-      '.section-heading',
-      '.hero-visual',
       '.stat-card',
+      '.slide-card',
       '.service-feature-card',
       '.product-showcase-card',
       '.team-member-card',
+      '.about-partner-card',
+      '.about-metric-card',
       '.about-highlight-card',
+      '.about-detail-card',
       '.testimonial-card',
       '.relationship-card',
       '.contact-info-card',
       '.contact-form-card',
+      '.service-benefit-card',
+      '.process-showcase__card',
+      '.process-card',
+      '.timeline-card',
+      '.component-card',
+    ].join(', ');
+    const revealSelector = [
+      revealCardSelector,
+      '.section-heading',
+      '.hero-visual',
       '.contact-page-hero__content',
       '.team-section__heading',
       '.relationship-section__heading',
@@ -213,18 +257,14 @@
     targets.forEach((element) => {
       element.dataset.reveal = '';
       if (element.style.getPropertyValue('--animation-delay')) return;
-      const cardSelector = element.matches('.service-feature-card')
-        ? '.service-feature-card'
-        : element.matches('.product-showcase-card')
-          ? '.product-showcase-card'
-          : null;
-      const siblingSelector = cardSelector || revealSelector;
+      const isCardTarget = element.matches(revealCardSelector);
+      const siblingSelector = isCardTarget ? revealCardSelector : revealSelector;
       const siblings = [...(element.parentElement?.children || [])]
         .filter((sibling) => sibling.matches(siblingSelector));
       const index = siblings.indexOf(element);
-      if (index > 0) {
-        const delay = cardSelector
-          ? 50 + index * 100
+      if (index > 0 || isCardTarget) {
+        const delay = isCardTarget
+          ? (index + 1) * 100
           : Math.min(index * 80, 400);
         element.style.setProperty('--animation-delay', `${delay}ms`);
       }
