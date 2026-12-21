@@ -84,7 +84,7 @@ DEFAULT_ALLOWED_HOSTS = [
     "whiteray-tech.onrender.com",
 
     # Vercel
-    "white-ray-tech-bidk.vercel.app",
+    "https://white-ray-tech.vercel.app/",
 
     # Custom domain
     "whiteraystech.in",
@@ -140,7 +140,7 @@ DEFAULT_CSRF_ORIGINS = [
     "https://whiteray-tech.onrender.com",
     "https://whiteraystech.in",
     "https://www.whiteraystech.in",
-    "https://white-ray-tech.vercel.app/"
+    "https://white-ray-tech.vercel.app",
 ]
 
 
