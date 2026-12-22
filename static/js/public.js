@@ -136,15 +136,17 @@
       pauseButton.textContent = paused ? 'Play slideshow' : 'Pause slideshow';
       start();
     });
-    carousel.addEventListener('mouseenter', () => { interacting = true; stop(); });
-    carousel.addEventListener('mouseleave', () => { interacting = false; start(); });
-    carousel.addEventListener('focusin', () => { interacting = true; stop(); });
-    carousel.addEventListener('focusout', (event) => {
-      if (!carousel.contains(event.relatedTarget)) {
-        interacting = false;
-        start();
-      }
-    });
+    if (!carousel.matches('[data-home-carousel]')) {
+      carousel.addEventListener('mouseenter', () => { interacting = true; stop(); });
+      carousel.addEventListener('mouseleave', () => { interacting = false; start(); });
+      carousel.addEventListener('focusin', () => { interacting = true; stop(); });
+      carousel.addEventListener('focusout', (event) => {
+        if (!carousel.contains(event.relatedTarget)) {
+          interacting = false;
+          start();
+        }
+      });
+    }
     document.addEventListener('visibilitychange', start);
 
     let touchStartX = 0;
