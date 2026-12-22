@@ -29,7 +29,7 @@ from company_website.products.models import Product
 from company_website.services.models import Service
 from company_website.content.models import Article
 from company_website.theme.models import ThemeSettings
-from company_website.site_settings.models import SiteSettings
+from company_website.site_settings.models import ContactInquiry, SiteSettings
 from company_website.team.models import TeamMember
 from company_website.dashboard.seed_demo_data import SERVICES
 from company_website.navigation.models import NavigationItem
@@ -294,8 +294,22 @@ class DashboardModuleTests(TestCase):
 
     def test_super_admin_can_open_inquiry_manager(self):
         self.client.force_login(self.admin)
+        inquiry = ContactInquiry.objects.create(
+            name='Taylor Example',
+            email='taylor@example.test',
+            service_interest='A project inquiry',
+            message='Please contact me.',
+        )
+
         response = self.client.get(reverse('dashboard_list', args=['inquiries']))
+
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'dashboard-responsive.css')
+        self.assertContains(
+            response,
+            f'href="{reverse("dashboard_edit", args=["inquiries", inquiry.pk])}">Open</a>',
+        )
+        self.assertNotContains(response, '>Edit</a>')
 
     def test_super_admin_can_open_home_slides_manager(self):
         self.client.force_login(self.admin)

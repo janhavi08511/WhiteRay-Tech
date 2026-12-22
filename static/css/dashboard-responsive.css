@@ -1,0 +1,169 @@
+@media (max-width: 900px) {
+  .sidebar {
+    width: min(280px, 86vw);
+    overflow-y: auto;
+    box-shadow: 16px 0 36px rgb(15 23 42 / 20%);
+  }
+
+  .dashboard-shell {
+    width: 100%;
+  }
+
+  .dashboard-main {
+    min-width: 0;
+    padding: clamp(16px, 4vw, 28px);
+  }
+
+  .topbar {
+    gap: 12px;
+    padding-inline: 16px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .page-heading > .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .page-heading > .form-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-wrap table {
+    min-width: 600px;
+  }
+
+  .table-actions {
+    min-width: 210px;
+  }
+
+  .search-bar {
+    flex-wrap: wrap;
+  }
+
+  .search-bar input,
+  .search-bar select {
+    flex: 1 1 180px;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .cms-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cms-form > *,
+  .form-section-heading {
+    min-width: 0;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    height: 58px;
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .topbar > div {
+    max-width: 45vw;
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid #d8e0ec;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--dash-text);
+    font-size: 1.2rem;
+  }
+
+  .dashboard-main {
+    padding: 14px;
+  }
+
+  .page-heading h1 {
+    font-size: 1.55rem;
+    overflow-wrap: anywhere;
+  }
+
+  .page-heading > .form-actions {
+    align-items: stretch;
+  }
+
+  .page-heading > .form-actions .btn {
+    flex-basis: 100%;
+  }
+
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .stats-grid article,
+  .panel {
+    padding: 14px;
+  }
+
+  .search-bar input,
+  .search-bar select,
+  .search-bar .btn {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .cms-form {
+    gap: 10px;
+  }
+
+  .cms-form input,
+  .cms-form select,
+  .cms-form textarea {
+    min-width: 0;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .dialog-actions .btn {
+    flex: 1 1 auto;
+  }
+}

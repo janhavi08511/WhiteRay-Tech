@@ -1,7 +1,7 @@
 {% load static %}
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}CMS{% endblock %}</title><link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=flaticon-icons-1"><link rel="stylesheet" href="{% static 'css/theme-dashboard.css' %}"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}CMS{% endblock %}</title><link rel="stylesheet" href="{% static 'css/dashboard.css' %}?v=flaticon-icons-1"><link rel="stylesheet" href="{% static 'css/theme-dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/dashboard-responsive.css' %}?v=mobile-layout-1"></head>
 <body>
-<aside class="sidebar"><a class="brand" href="{% url 'dashboard_home' %}">WhiteRay CMS</a>
+<aside class="sidebar" id="dashboard-sidebar"><a class="brand" href="{% url 'dashboard_home' %}">WhiteRay CMS</a>
 <nav>
 <a href="{% url 'dashboard_home' %}">Dashboard</a>
 <a href="{% url 'dashboard_list' module='services' %}">Services Manager</a>
@@ -20,6 +20,6 @@
 <a href="{% url 'deployment_manager' %}">Deployment Manager</a>
 <a href="{% url 'home' %}">View Website</a>
 </nav></aside>
-<div class="dashboard-shell"><header class="topbar"><button class="sidebar-toggle" aria-label="Toggle sidebar">☰</button><div>{{ request.user.username }}</div><a href="{% url 'admin_logout' %}">Logout</a></header>
+<div class="dashboard-shell"><header class="topbar"><button class="sidebar-toggle" type="button" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="dashboard-sidebar">☰</button><div>{{ request.user.username }}</div><a href="{% url 'admin_logout' %}">Logout</a></header>
 <main class="dashboard-main">{% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}{% block content %}{% endblock %}</main></div>
-<script src="{% static 'js/dashboard.js' %}?v=branding-preview-1" defer></script></body></html>
+<script src="{% static 'js/dashboard.js' %}?v=branding-preview-2" defer></script></body></html>

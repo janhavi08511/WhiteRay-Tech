@@ -1,5 +1,15 @@
-document.querySelector('.sidebar-toggle')?.addEventListener('click', () => {
-  document.querySelector('.sidebar')?.classList.toggle('open');
+const sidebar = document.querySelector('.sidebar');
+const sidebarToggle = document.querySelector('.sidebar-toggle');
+sidebarToggle?.addEventListener('click', () => {
+  const isOpen = sidebar?.classList.toggle('open') || false;
+  sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && sidebar?.classList.contains('open')) {
+    sidebar.classList.remove('open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+    sidebarToggle?.focus();
+  }
 });
 
 const dialog = document.querySelector('#confirm-dialog');

@@ -23,7 +23,7 @@
       {% endif %}
       <form method="post" action="{% url 'dashboard_managed_draft_publish' module=module draft_id=row.draft.pk %}" class="inline-form" data-confirm="{% if row.draft.is_deleted %}Publish this removal? The item will no longer be publicly visible.{% else %}Publish this draft to the public website?{% endif %}">{% csrf_token %}<button class="link-button" type="submit">{% if row.draft.is_deleted %}Publish removal{% else %}Publish{% endif %}</button></form>
     {% elif row.object %}
-      <a href="{% url 'dashboard_edit' module=module pk=row.object.pk %}">Edit</a>
+      <a href="{% url 'dashboard_edit' module=module pk=row.object.pk %}">{% if module == 'inquiries' %}Open{% else %}Edit{% endif %}</a>
       {% if row.history %}<a href="{% url 'dashboard_managed_history' module=module pk=row.object.pk %}">History</a>{% endif %}
       {% if row.is_published and module == 'services' or row.is_published and module == 'products' or row.is_published and module == 'team' or row.is_published and module == 'content' or row.is_published and module == 'about' or row.is_published and module == 'home_slides' or row.is_published and module == 'navigation' %}
         <form method="post" action="{% url 'dashboard_managed_unpublish' module=module pk=row.object.pk %}" class="inline-form" data-confirm="Unpublish this content? It will disappear from the public website.">{% csrf_token %}<button class="link-button" type="submit">Unpublish</button></form>
