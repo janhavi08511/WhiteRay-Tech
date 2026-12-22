@@ -1,4 +1,4 @@
-<footer class="site-footer footer--{{ theme.footer_layout_style|default:'multi_column' }}">
+<footer class="site-footer footer--reference">
   <div class="footer-grid container">
     <div class="footer-brand">
       <a class="brand brand--footer" href="{% url 'home' %}" data-home-section="top" data-logo-vertical-alignment="{{ site.logo_vertical_alignment|default:'center' }}" style="--footer-logo-width:{{ site.footer_logo_width|default:site.logo_width|default:176 }}px;--footer-logo-height:{{ site.footer_logo_height|default:site.logo_height|default:48 }}px">
@@ -18,37 +18,51 @@
           </span>
         {% endif %}
       </a>
-      {% if site and site.footer_text %}<p>{{ site.footer_text }}</p>{% elif site and site.website_description %}<p>{{ site.website_description }}</p>{% endif %}
+      {% if site and site.footer_description_visible %}
+        {% if site.footer_text %}<p>{{ site.footer_text }}</p>{% elif site.website_description %}<p>{{ site.website_description }}</p>{% endif %}
+      {% endif %}
+      {% if site.social_links %}
+        <div class="footer-socials" aria-label="Social links">
+          {% for label, url in site.social_links.items %}
+            {% if url %}
+              <a class="footer-social-link" href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label|title }}">
+                <span aria-hidden="true" class="footer-social-mark">
+                  {% if label|lower == 'facebook' %}f
+                  {% elif label|lower == 'linkedin' %}in
+                  {% elif label|lower == 'instagram' %}◎
+                  {% elif label|lower == 'twitter' or label|lower == 'x' %}𝕏
+                  {% else %}{{ label|slice:':1'|upper }}{% endif %}
+                </span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
-    <div class="footer-links">
-      <h2>{% if site %}{{ site.footer_explore_heading|default:'Explore' }}{% else %}Explore{% endif %}</h2>
-      {% for item in nav_items %}{% if item.active %}<a href="{{ item.url }}" {% if item.url == '/' %}data-home-section="top"{% elif item.url == '/services/' %}data-home-section="services"{% elif item.url == '/products/' %}data-home-section="products"{% elif item.url == '/about/' %}data-home-section="about"{% elif item.url == '/team/' %}data-home-section="team"{% elif item.url == '/contact/' %}data-home-section="contact"{% endif %}>{{ item.label }}</a>{% endif %}{% endfor %}
+    <nav class="footer-links" aria-label="Company">
+      <h2>{% if site %}{{ site.footer_explore_heading|default:'Company' }}{% else %}Company{% endif %}</h2>
+      {% if site and site.footer_company_links %}
+        {% for item in site.footer_company_links %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+      {% else %}
+        <a href="/about/">About Us</a>
+        <a href="/team/">Our Team</a>
+        <a href="/contact/">Contact</a>
+      {% endif %}
+    </nav>
+    <nav class="footer-links" aria-label="Services">
+      <h2>{% if site %}{{ site.footer_services_heading|default:'Services' }}{% else %}Services{% endif %}</h2>
+      {% for item in site.footer_service_links %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+    <nav class="footer-links" aria-label="Products">
+      <h2>{% if site %}{{ site.footer_projects_heading|default:'Products' }}{% else %}Products{% endif %}</h2>
+      {% for item in site.footer_product_links %}<a href="{{ item.url }}">{{ item.label }}</a>{% endfor %}
+    </nav>
+    <div class="footer-contact">
+      <h2>{{ site.footer_contact_heading|default:'Contact' }}</h2>
+      {% if site.phone_number %}<a class="footer-contact-item" href="tel:{{ site.phone_number }}"><span class="footer-contact-icon" aria-hidden="true">{{ site_icons.phone }}</span><span>{{ site.phone_number }}</span></a>{% endif %}
+      {% if site.contact_email %}<a class="footer-contact-item" href="mailto:{{ site.contact_email }}"><span class="footer-contact-icon" aria-hidden="true">{{ site_icons.email }}</span><span>{{ site.contact_email }}</span></a>{% endif %}
+      {% if site.footer_location_text or site.office_address %}<p class="footer-contact-item"><span class="footer-contact-icon" aria-hidden="true">{{ site_icons.location }}</span><span>{{ site.footer_location_text|default:site.office_address }}</span></p>{% endif %}
     </div>
-    {% if theme.footer_layout_style != 'simple' %}
-      <div class="footer-links">
-        <h2>{% if site %}{{ site.footer_services_heading|default:'Services' }}{% else %}Services{% endif %}</h2>
-        {% for service in footer_services %}<a href="{% url 'service_detail' service.slug %}">{{ service.title }}</a>{% endfor %}
-      </div>
-      <div class="footer-links">
-        <h2>{% if site %}{{ site.footer_projects_heading|default:'Projects' }}{% else %}Projects{% endif %}</h2>
-        {% for product in footer_products %}<a href="{% url 'product_detail' product.slug %}">{{ product.name }}</a>{% endfor %}
-      </div>
-    {% endif %}
-    {% if site %}
-      <div class="footer-contact">
-        <h2>{{ site.footer_contact_heading|default:'Contact' }}</h2>
-        {% if site.office_address %}<p>{{ site.office_address }}</p>{% endif %}
-        {% if site.contact_email %}<a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>{% endif %}
-        {% if site.phone_number %}<a href="tel:{{ site.phone_number }}">{{ site.phone_number }}</a>{% endif %}
-        {% if site.social_links %}
-          <div class="footer-socials" aria-label="Social links">
-            {% for label, url in site.social_links.items %}
-              {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label|title }}</a>{% endif %}
-            {% endfor %}
-          </div>
-        {% endif %}
-      </div>
-    {% endif %}
   </div>
   {% if animated_icon_credits %}
     <p class="footer-icon-credits container" aria-label="Animated icon credits">
@@ -57,7 +71,11 @@
     </p>
   {% endif %}
   <div class="footer-bottom container">
-    <span>© {% now "Y" %} {{ brand_name }}</span>
-    <a href="#top">Back to top {{ site_icons.back_to_top }}</a>
+    <span>© {% now "Y" %} . {{ site.footer_copyright_text|default:'All rights reserved.' }}</span>
+    <div class="footer-legal-links">
+      {% if site.footer_privacy_url %}<a href="{{ site.footer_privacy_url }}">{{ site.footer_privacy_label|default:'Privacy Policy' }}</a>{% else %}<span>{{ site.footer_privacy_label|default:'Privacy Policy' }}</span>{% endif %}
+      {% if site.footer_terms_url %}<a href="{{ site.footer_terms_url }}">{{ site.footer_terms_label|default:'Terms of Service' }}</a>{% else %}<span>{{ site.footer_terms_label|default:'Terms of Service' }}</span>{% endif %}
+    </div>
   </div>
+  <a class="footer-back-to-top" href="#top" aria-label="Back to top">{{ site_icons.back_to_top }}</a>
 </footer>

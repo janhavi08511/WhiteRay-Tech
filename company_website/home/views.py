@@ -148,8 +148,6 @@ def global_context(request):
         'managed_clients': ClientPartner.objects.filter(kind='client', active=True),
         'managed_partners': ClientPartner.objects.filter(kind='partner', active=True),
         'nav_items': NavigationItem.objects.filter(active=True, parent=None).prefetch_related('children'),
-        'footer_services': Service.objects.filter(status='published').only('title', 'slug')[:4],
-        'footer_products': Product.objects.filter(status='published').only('name', 'slug')[:4],
     }
 
 

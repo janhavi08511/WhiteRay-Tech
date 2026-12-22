@@ -391,6 +391,12 @@ class DashboardModuleTests(TestCase):
         home_form = self.client.get(reverse('dashboard_create', args=['home']))
         self.assertContains(settings_form, 'header_cta_text')
         self.assertContains(settings_form, 'footer_contact_heading')
+        self.assertContains(settings_form, 'footer_company_links')
+        self.assertContains(settings_form, 'footer_service_links')
+        self.assertContains(settings_form, 'footer_product_links')
+        self.assertContains(settings_form, 'footer_location_text')
+        self.assertContains(settings_form, 'footer_description_visible')
+        self.assertContains(settings_form, 'footer_privacy_url')
         self.assertContains(home_form, 'hero_slider_transition_speed')
 
     def test_three_supplied_home_slides_autoplay_every_two_seconds(self):

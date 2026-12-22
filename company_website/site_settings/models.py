@@ -19,6 +19,49 @@ def validate_site_url(value):
     raise ValidationError('Use a local path or HTTPS URL.')
 
 
+def default_footer_company_links():
+    return [
+        {'label': 'About Us', 'url': '/about/'},
+        {'label': 'Our Team', 'url': '/team/'},
+        {'label': 'Contact', 'url': '/contact/'},
+    ]
+
+
+def default_footer_service_links():
+    return [
+        {'label': 'AI Consultancy', 'url': '/services/ai-consultancy-custom-solution-design/'},
+        {'label': 'Document Intelligence', 'url': '/services/document-intelligence-automated-data-extraction/'},
+        {'label': 'Workflow Automation', 'url': '/services/ai-agents-workflow-automation/'},
+    ]
+
+
+def default_footer_product_links():
+    return [
+        {'label': 'Jigyasa', 'url': '/products/jigyasa/'},
+        {'label': 'Vyavastha', 'url': '/products/vyavastha/'},
+        {'label': 'Pravartak ERP', 'url': '/products/pravartak-erp/'},
+    ]
+
+
+def validate_footer_links(value):
+    if not isinstance(value, list) or len(value) > 8:
+        raise ValidationError('Enter a list of no more than 8 footer links.')
+    for index, item in enumerate(value, start=1):
+        if not isinstance(item, dict):
+            raise ValidationError(f'Footer link {index} must be an object.')
+        label = item.get('label')
+        url = item.get('url')
+        if not isinstance(label, str) or not label.strip() or len(label) > 80:
+            raise ValidationError(f'Footer link {index} needs a label of 80 characters or fewer.')
+        if not isinstance(url, str) or not url.strip() or len(url) > 300:
+            raise ValidationError(f'Footer link {index} needs a URL of 300 characters or fewer.')
+        validate_site_url(url)
+
+
+def validate_footer_company_links(value):
+    validate_footer_links(value)
+
+
 def validate_contact_map_embed_url(value):
     value = str(value or '').strip()
     if not value:
@@ -336,10 +379,45 @@ class SiteSettings(models.Model):
     header_cta_text = models.CharField(max_length=80, default='Let’s talk', blank=True)
     header_cta_url = models.CharField(max_length=300, default='/contact/', blank=True, validators=[validate_site_url])
     footer_text = models.CharField(max_length=300, blank=True)
-    footer_explore_heading = models.CharField(max_length=80, default='Explore', blank=True)
+    footer_description_visible = models.BooleanField(default=False, verbose_name='Show footer description')
+    footer_explore_heading = models.CharField(max_length=80, default='Company', blank=True)
     footer_services_heading = models.CharField(max_length=80, default='Services', blank=True)
-    footer_projects_heading = models.CharField(max_length=80, default='Projects', blank=True)
+    footer_projects_heading = models.CharField(max_length=80, default='Products', blank=True)
     footer_contact_heading = models.CharField(max_length=80, default='Contact', blank=True)
+    footer_company_links = models.JSONField(
+        default=default_footer_company_links,
+        blank=True,
+        validators=[validate_footer_company_links],
+        help_text='Enter a JSON list of up to 8 objects, each with a label and a local path or HTTPS URL.',
+    )
+    footer_service_links = models.JSONField(
+        default=default_footer_service_links,
+        blank=True,
+        validators=[validate_footer_links],
+        help_text='Edit the service link labels and URLs shown in the footer.',
+    )
+    footer_product_links = models.JSONField(
+        default=default_footer_product_links,
+        blank=True,
+        validators=[validate_footer_links],
+        help_text='Edit the product link labels and URLs shown in the footer.',
+    )
+    footer_location_text = models.CharField(max_length=180, default='Nashik, Maharashtra, India', blank=True)
+    footer_privacy_label = models.CharField(max_length=80, default='Privacy Policy', blank=True)
+    footer_privacy_url = models.CharField(
+        max_length=300,
+        blank=True,
+        validators=[validate_site_url],
+        help_text='Leave blank to show the label without a link.',
+    )
+    footer_terms_label = models.CharField(max_length=80, default='Terms of Service', blank=True)
+    footer_terms_url = models.CharField(
+        max_length=300,
+        blank=True,
+        validators=[validate_site_url],
+        help_text='Leave blank to show the label without a link.',
+    )
+    footer_copyright_text = models.CharField(max_length=180, default='All rights reserved.', blank=True)
     website_description = models.CharField(max_length=500, blank=True)
     home_cta_visible = models.BooleanField(default=True, verbose_name='Show homepage CTA')
     home_cta_eyebrow = models.CharField(max_length=80, default='Start a conversation', blank=True)

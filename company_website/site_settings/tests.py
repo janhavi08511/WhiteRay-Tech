@@ -152,6 +152,41 @@ class ContactInquiryTests(TestCase):
         self.assertContains(response, '--logo-tablet-width:148px')
         self.assertContains(response, '--header-padding:14px')
 
+    def test_reference_footer_renders_admin_managed_links_and_contact_details(self):
+        SiteSettings.objects.create(
+            footer_company_links=[
+                {'label': 'Company story', 'url': '/about/'},
+                {'label': 'Our people', 'url': '/team/'},
+            ],
+            footer_privacy_url='/privacy-policy/',
+            footer_terms_label='Terms of Service',
+            footer_terms_url='/terms-of-service/',
+            footer_copyright_text='All rights reserved.',
+            phone_number='+1-555-0100',
+            contact_email='hello@example.test',
+            office_address='Nashik, Maharashtra',
+            social_links={'LinkedIn': 'https://www.linkedin.com/company/example/'},
+        )
+
+        response = self.client.get('/about/')
+
+        self.assertContains(response, 'footer--reference')
+        self.assertContains(response, 'Company')
+        self.assertContains(response, 'href="/about/">Company story</a>')
+        self.assertContains(response, 'href="/privacy-policy/">Privacy Policy</a>')
+        self.assertContains(response, 'href="/terms-of-service/">Terms of Service</a>')
+        self.assertContains(response, 'AI Consultancy')
+        self.assertContains(response, 'Document Intelligence')
+        self.assertContains(response, 'Workflow Automation')
+        self.assertContains(response, 'Jigyasa')
+        self.assertContains(response, 'Vyavastha')
+        self.assertContains(response, 'Pravartak ERP')
+        self.assertContains(response, 'href="tel:+1-555-0100"')
+        self.assertContains(response, 'href="mailto:hello@example.test"')
+        self.assertContains(response, 'Nashik, Maharashtra, India')
+        self.assertContains(response, 'footer-social-link')
+        self.assertContains(response, 'footer-back-to-top')
+
     def test_company_name_image_replaces_text_while_preserving_the_symbol(self):
         SiteSettings.objects.create(
             company_name='Northstar Systems',
@@ -230,6 +265,13 @@ class ContactInquiryTests(TestCase):
             'footer_logo_width': 194,
             'footer_logo_height': 56,
             'footer_logo_background': 'transparent',
+            'footer_company_links': '[{"label":"Our Team","url":"/team/"}]',
+            'footer_service_links': '[{"label":"Consulting","url":"/services/consulting/"}]',
+            'footer_product_links': '[{"label":"Jigyasa Suite","url":"/products/jigyasa/"}]',
+            'footer_location_text': 'Nashik, India',
+            'footer_privacy_url': '/privacy-policy/',
+            'footer_terms_url': '/terms-of-service/',
+            'footer_copyright_text': 'Copyright notice',
         })
 
         self.assertTrue(form.is_valid(), form.errors)
@@ -237,6 +279,13 @@ class ContactInquiryTests(TestCase):
         self.assertEqual(settings.footer_logo_width, 194)
         self.assertEqual(settings.footer_logo_height, 56)
         self.assertEqual(settings.footer_logo_background, 'transparent')
+        self.assertEqual(settings.footer_company_links, [{'label': 'Our Team', 'url': '/team/'}])
+        self.assertEqual(settings.footer_service_links, [{'label': 'Consulting', 'url': '/services/consulting/'}])
+        self.assertEqual(settings.footer_product_links, [{'label': 'Jigyasa Suite', 'url': '/products/jigyasa/'}])
+        self.assertEqual(settings.footer_location_text, 'Nashik, India')
+        self.assertEqual(settings.footer_privacy_url, '/privacy-policy/')
+        self.assertEqual(settings.footer_terms_url, '/terms-of-service/')
+        self.assertEqual(settings.footer_copyright_text, 'Copyright notice')
 
     def test_brand_logo_form_rejects_svg_uploads(self):
         form = SiteSettingsForm(
