@@ -36,6 +36,8 @@ def contact_captcha_for_request(request, force_new=False):
     ):
         first = secrets.randbelow(8) + 2
         second = secrets.randbelow(8) + 2
+        if f'{first} + {second}' == request.session.get('contact_captcha_question'):
+            second = 2 if second == 9 else second + 1
         request.session['contact_captcha_answer'] = str(first + second)
         request.session['contact_captcha_question'] = f'{first} + {second}'
     return (

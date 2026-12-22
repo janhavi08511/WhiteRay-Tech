@@ -134,7 +134,7 @@
               <span class="contact-field-label">{{ site.contact_captcha_label }} <span aria-hidden="true">*</span></span>
               <div class="contact-captcha">
                 <span class="contact-captcha-question" aria-label="Solve {{ captcha_question }} for verification">{{ captcha_question }} = ?</span>
-                <a href="{% if contact_captcha_refresh_url %}{{ contact_captcha_refresh_url }}{% else %}{{ page.url_path }}?refresh_captcha=1{% endif %}">Refresh</a>
+                <a href="{% if contact_captcha_refresh_url %}{{ contact_captcha_refresh_url }}{% else %}{{ page.url_path }}?refresh_captcha=1#contact-form-title{% endif %}">Refresh</a>
               </div>
               <label class="visually-hidden" for="{{ contact_form.captcha_answer.id_for_label }}">{{ site.contact_captcha_label }}</label>
               {{ contact_form.captcha_answer }}

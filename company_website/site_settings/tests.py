@@ -1,8 +1,10 @@
-from django.test import TestCase
+from io import BytesIO
+from unittest.mock import patch
+
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
 from PIL import Image
-from io import BytesIO
 
 from company_website.page_builder.models import Page, PageSection
 from .forms import ContactManagerForm, SiteSettingsForm
@@ -106,6 +108,29 @@ class ContactInquiryTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(ContactInquiry.objects.count(), 0)
         self.assertContains(response, 'The verification answer is incorrect.')
+
+    def test_contact_captcha_refresh_always_changes_the_question(self):
+        self.client.get('/contact/')
+        first_question = self.client.session['contact_captcha_question']
+        first, second = (int(value) for value in first_question.split(' + '))
+
+        with patch(
+            'company_website.site_settings.forms.secrets.randbelow',
+            side_effect=[first - 2, second - 2],
+        ):
+            response = self.client.get('/contact/?refresh_captcha=1')
+
+        refreshed_question = self.client.session['contact_captcha_question']
+        self.assertNotEqual(refreshed_question, first_question)
+        self.assertContains(
+            response,
+            f'aria-label="Solve {refreshed_question} for verification"',
+        )
+        self.assertEqual(
+            self.client.session['contact_captcha_answer'],
+            str(sum(int(value) for value in refreshed_question.split(' + '))),
+        )
+        self.assertContains(response, '#contact-form-title')
 
     def test_header_and_footer_render_configured_branding(self):
         SiteSettings.objects.create(
