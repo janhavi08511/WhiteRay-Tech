@@ -84,7 +84,9 @@
     const dots = [...carousel.querySelectorAll('[data-carousel-go]')];
     const pauseButton = carousel.querySelector('[data-carousel-pause]');
     const autoplay = carousel.dataset.carouselAutoplay !== 'false';
-    const interval = Math.max(2000, Math.min(15000, Number(carousel.dataset.carouselInterval) || 6000));
+    const minimumInterval = carousel.matches('[data-home-carousel]') ? 1000 : 2000;
+    const defaultInterval = carousel.matches('[data-home-carousel]') ? 1500 : 6000;
+    const interval = Math.max(minimumInterval, Math.min(15000, Number(carousel.dataset.carouselInterval) || defaultInterval));
     const transition = Math.max(100, Math.min(2000, Number(carousel.dataset.carouselTransition) || 500));
     const reverse = carousel.dataset.carouselDirection === 'right';
     let activeIndex = 0;

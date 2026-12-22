@@ -54,10 +54,10 @@ class HomePage(models.Model):
     products_section_button_text = models.CharField(max_length=80, default='View all products', blank=True)
     hero_slider_autoplay = models.BooleanField(default=True)
     hero_slider_interval = models.PositiveSmallIntegerField(
-        default=6000, validators=[MinValueValidator(2000), MaxValueValidator(15000)]
+        default=1500, validators=[MinValueValidator(1000), MaxValueValidator(15000)]
     )
     hero_slider_transition_speed = models.PositiveSmallIntegerField(
-        default=650, validators=[MinValueValidator(100), MaxValueValidator(2000)]
+        default=400, validators=[MinValueValidator(100), MaxValueValidator(2000)]
     )
     hero_slider_statistics = models.JSONField(default=list, blank=True)
     hero_slider_direction = models.CharField(
